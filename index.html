@@ -110,10 +110,10 @@
 
                     <!-- Controls: Language, Dark/Light Theme, Account -->
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <!-- Sync Status Pill (Desktop) -->
-                        <div id="syncStatusPill" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-sage-600 dark:text-slate-300 bg-sage-50 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-sage-200/70 dark:border-slate-700">
-                            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            <span id="syncLabel">Menyambung...</span>
+                        <!-- Sync Status Pill (Visible on Mobile & Desktop) -->
+                        <div id="syncStatusPill" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-sage-600 dark:text-slate-300 bg-sage-50 dark:bg-slate-800 px-2 sm:px-2.5 py-1.5 rounded-xl border border-sage-200/70 dark:border-slate-700">
+                            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                            <span id="syncLabel" class="max-w-[75px] sm:max-w-none truncate">Menyambung...</span>
                         </div>
 
                         <!-- Language Switcher (BM / EN) -->
@@ -1168,13 +1168,32 @@
             const diariesRef = collection(db, 'artifacts', appId, 'users', userId, 'diaries');
             unsubscribeDiaries = onSnapshot(
                 diariesRef,
-                (snapshot) => {
+                async (snapshot) => {
+                    updateSyncIndicator(true, UI_STRINGS[currentLang].syncOnline);
                     const cloudLoaded = [];
+                    const cloudCreatedAtSet = new Set();
                     snapshot.forEach((docSnap) => {
-                        cloudLoaded.push({ id: docSnap.id, ...docSnap.data() });
+                        const data = docSnap.data();
+                        cloudLoaded.push({ id: docSnap.id, ...data });
+                        if (data.createdAt) cloudCreatedAtSet.add(String(data.createdAt));
                     });
 
-                    // Gabungkan data awan dan tempatan berdasarkan createdAt supaya tiada satu pun hilang bila refresh
+                    // Auto-sync catatan tempatan yang belum pernah naik ke awan Firebase
+                    const localOnlyEntries = getMergedLocalEntries().filter(
+                        item => item.createdAt && !cloudCreatedAtSet.has(String(item.createdAt))
+                    );
+                    if (localOnlyEntries.length > 0 && currentUser && !currentUser.isAnonymous) {
+                        for (const localItem of localOnlyEntries) {
+                            try {
+                                const { id, ...payload } = localItem;
+                                await addDoc(diariesRef, payload);
+                            } catch (syncErr) {
+                                console.warn('Auto-upload local entry skipped:', syncErr);
+                            }
+                        }
+                    }
+
+                    // Gabungkan data awan dan tempatan berdasarkan createdAt
                     const combinedMap = new Map();
                     getMergedLocalEntries().forEach(item => {
                         const key = item.createdAt ? String(item.createdAt) : item.id;
@@ -1192,7 +1211,7 @@
                 },
                 (error) => {
                     console.error('Firestore diaries snapshot error:', error);
-                    updateSyncIndicator(false, error.code || 'Mod Tempatan Aktif');
+                    updateSyncIndicator(false, error.code || 'Sekatan Firestore');
                     diaries = getMergedLocalEntries();
                     updateDiaryBadge();
                     renderDiaryList();
