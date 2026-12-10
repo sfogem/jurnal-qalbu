@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="Jurnal Qalbu">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Ruang Menulis Diari Harian & Tadabbur Al-Quran">
-    <link id="dynamicManifestLink" rel="manifest" href="/manifest.json">
+    <link id="dynamicManifestLink" rel="manifest" href="./manifest.json">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -936,7 +936,9 @@
 
         // 5. STATE MANAGEMENT (LANGUAGE, THEME, MOODS, DATA)
         let currentLang = 'ms'; // 'ms' or 'en'
-        let isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        let isDarkMode = localStorage.getItem('jurnal_qalbu_theme')
+            ? localStorage.getItem('jurnal_qalbu_theme') === 'dark'
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         let currentMood = 'Tenang';
         let currentQuote = QURAN_QUOTES[0];
         let promptIndex = 0;
@@ -946,6 +948,27 @@
         let diaries = [];
         let authMode = 'register';
 
+        function applyThemeClass() {
+            const htmlEl = document.documentElement;
+            const sunIcon = document.getElementById('themeIconSun');
+            const moonIcon = document.getElementById('themeIconMoon');
+            if (isDarkMode) {
+                htmlEl.classList.add('dark');
+                if (sunIcon) sunIcon.classList.remove('hidden');
+                if (moonIcon) moonIcon.classList.add('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                if (sunIcon) sunIcon.classList.add('hidden');
+                if (moonIcon) moonIcon.classList.remove('hidden');
+            }
+        }
+
+        window.toggleTheme = function () {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('jurnal_qalbu_theme', isDarkMode ? 'dark' : 'light');
+            applyThemeClass();
+        };
+
         // 6. INITIALIZATION & AUTH FLOW
         document.addEventListener('DOMContentLoaded', async () => {
             setupPWAManifestAndWorker();
@@ -954,6 +977,10 @@
             setupDates();
             renderMoodSelector();
             updateEditorVerse(currentMood);
+
+            // Muatkan sandaran tempatan serta-merta supaya Pilih Diary tidak pernah kosong bila refresh
+            restoreLocalDiariesImmediately();
+
             renderArchiveFilters();
             renderDiaryList();
             renderQuoteCategories();
@@ -973,11 +1000,10 @@
                 } else {
                     if (unsubscribeDiaries) unsubscribeDiaries();
                     if (unsubscribeBookmarks) unsubscribeBookmarks();
-                    diaries = [];
-                    bookmarkedQuotes = [];
+                    // Kekalkan paparan sandaran tempatan jika ada sementara menunggu sesi auth pulih
+                    restoreLocalDiariesImmediately();
                     updateDiaryBadge();
                     renderDiaryList();
-                    renderQuotesList();
                 }
             });
 
@@ -985,7 +1011,12 @@
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else if (!auth.currentUser) {
-                    await signInAnonymously(auth);
+                    // Tunggu sebentar untuk Firebase memulihkan sesi "Ingat Saya" sebelum mencipta sesi tetamu
+                    setTimeout(async () => {
+                        if (!auth.currentUser) {
+                            await signInAnonymously(auth);
+                        }
+                    }, 1200);
                 }
             } catch (error) {
                 console.error('Auth initialization error:', error);
@@ -993,29 +1024,33 @@
             }
         });
 
-        // 7. THEME & LANGUAGE TOGGLES
-        window.toggleTheme = function () {
-            isDarkMode = !isDarkMode;
-            applyThemeClass();
-            showToast(isDarkMode
-                ? (currentLang === 'ms' ? 'Mod Gelap diaktifkan' : 'Dark Mode enabled')
-                : (currentLang === 'ms' ? 'Mod Cerah diaktifkan' : 'Light Mode enabled')
-            );
-        };
+        function restoreLocalDiariesImmediately() {
+            try {
+                const masterRaw = localStorage.getItem('jurnal_qalbu_master_backup');
+                if (masterRaw) {
+                    const parsed = JSON.parse(masterRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        diaries = parsed.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        updateDiaryBadge();
+                    }
+                }
+            } catch (e) {
+                console.warn('Immediate restore skipped:', e);
+            }
+        }
 
-        function applyThemeClass() {
-            const htmlEl = document.documentElement;
-            const sunIcon = document.getElementById('themeIconSun');
-            const moonIcon = document.getElementById('themeIconMoon');
-
-            if (isDarkMode) {
-                htmlEl.classList.add('dark');
-                if (sunIcon) sunIcon.classList.remove('hidden');
-                if (moonIcon) moonIcon.classList.add('hidden');
-            } else {
-                htmlEl.classList.remove('dark');
-                if (sunIcon) sunIcon.classList.add('hidden');
-                if (moonIcon) moonIcon.classList.remove('hidden');
+        function persistDiariesToAllLocalKeys(entriesList, userObj) {
+            try {
+                const sorted = [...entriesList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                localStorage.setItem('jurnal_qalbu_master_backup', JSON.stringify(sorted));
+                if (userObj && userObj.uid) {
+                    localStorage.setItem(`jurnal_qalbu_entries_${userObj.uid}`, JSON.stringify(sorted));
+                }
+                if (userObj && userObj.email) {
+                    localStorage.setItem(`jurnal_qalbu_email_${userObj.email.toLowerCase()}`, JSON.stringify(sorted));
+                }
+            } catch (e) {
+                console.warn('Persist local backup skipped:', e);
             }
         }
 
@@ -1105,39 +1140,62 @@
 
             updateSyncIndicator(true, UI_STRINGS[currentLang].syncOnline);
 
-            // Muatkan sandaran tempatan mengikut UID akaun pengguna dahulu supaya pantas & tidak hilang
+            const userEmailKey = (currentUser && currentUser.email) ? `jurnal_qalbu_email_${currentUser.email.toLowerCase()}` : null;
             const localCacheKey = `jurnal_qalbu_entries_${userId}`;
-            try {
-                const cached = JSON.parse(localStorage.getItem(localCacheKey) || '[]');
-                if (Array.isArray(cached) && cached.length > 0) {
-                    diaries = cached;
-                    updateDiaryBadge();
-                    renderDiaryList();
+
+            const getMergedLocalEntries = () => {
+                try {
+                    const master = JSON.parse(localStorage.getItem('jurnal_qalbu_master_backup') || '[]');
+                    const byUid = JSON.parse(localStorage.getItem(localCacheKey) || '[]');
+                    const byEmail = userEmailKey ? JSON.parse(localStorage.getItem(userEmailKey) || '[]') : [];
+                    const mergedMap = new Map();
+                    [...master, ...byUid, ...byEmail, ...diaries].forEach(item => {
+                        if (item && (item.id || item.createdAt)) {
+                            const uniqueKey = item.createdAt ? String(item.createdAt) : item.id;
+                            mergedMap.set(uniqueKey, item);
+                        }
+                    });
+                    return Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                } catch (e) {
+                    return diaries;
                 }
-            } catch (e) {
-                console.warn('Local cache read skipped:', e);
-            }
+            };
+
+            diaries = getMergedLocalEntries();
+            updateDiaryBadge();
+            renderDiaryList();
 
             const diariesRef = collection(db, 'artifacts', appId, 'users', userId, 'diaries');
             unsubscribeDiaries = onSnapshot(
                 diariesRef,
                 (snapshot) => {
-                    const loaded = [];
+                    const cloudLoaded = [];
                     snapshot.forEach((docSnap) => {
-                        loaded.push({ id: docSnap.id, ...docSnap.data() });
+                        cloudLoaded.push({ id: docSnap.id, ...docSnap.data() });
                     });
-                    loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    diaries = loaded;
-                    try {
-                        localStorage.setItem(localCacheKey, JSON.stringify(loaded));
-                    } catch (e) {}
+
+                    // Gabungkan data awan dan tempatan berdasarkan createdAt supaya tiada satu pun hilang bila refresh
+                    const combinedMap = new Map();
+                    getMergedLocalEntries().forEach(item => {
+                        const key = item.createdAt ? String(item.createdAt) : item.id;
+                        combinedMap.set(key, item);
+                    });
+                    cloudLoaded.forEach(item => {
+                        const key = item.createdAt ? String(item.createdAt) : item.id;
+                        combinedMap.set(key, item);
+                    });
+
+                    diaries = Array.from(combinedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    persistDiariesToAllLocalKeys(diaries, currentUser);
                     updateDiaryBadge();
                     renderDiaryList();
                 },
                 (error) => {
                     console.error('Firestore diaries snapshot error:', error);
-                    updateSyncIndicator(false, error.code || 'Ralat Pangkalan Data');
-                    showToast(`Ralat bacaan data: ${error.code || error.message}`);
+                    updateSyncIndicator(false, error.code || 'Mod Tempatan Aktif');
+                    diaries = getMergedLocalEntries();
+                    updateDiaryBadge();
+                    renderDiaryList();
                 }
             );
 
@@ -1293,6 +1351,10 @@
             if (!auth) return;
             try {
                 await signOut(auth);
+                diaries = [];
+                localStorage.removeItem('jurnal_qalbu_master_backup');
+                updateDiaryBadge();
+                renderDiaryList();
                 await signInAnonymously(auth);
                 closeAuthModal();
                 showToast(currentLang === 'ms' ? 'Anda telah log keluar.' : 'Signed out.');
@@ -1439,16 +1501,14 @@
 
         window.saveDiaryEntry = async function (event) {
             event.preventDefault();
-            if (!currentUser || !db) {
-                showToast(currentLang === 'ms' ? 'Sila tunggu sambungan pelayan selesai...' : 'Please wait for connection...');
-                return;
-            }
             
             const title = document.getElementById('diaryTitle').value.trim();
             const content = document.getElementById('diaryContent').value.trim();
             if (!title || !content) return;
 
+            const tempId = 'local_' + Date.now();
             const newEntry = {
+                id: tempId,
                 createdAt: Date.now(),
                 dateGregorian: document.getElementById('gregorianDate').textContent,
                 dateHijri: document.getElementById('hijriDate').textContent,
@@ -1458,19 +1518,34 @@
                 quote: { ...currentQuote }
             };
 
+            // Simpan serta-merta ke paparan & localStorage supaya tidak hilang bila refresh
+            diaries = [newEntry, ...diaries];
+            updateDiaryBadge();
+            renderDiaryList();
+            persistDiariesToAllLocalKeys(diaries, currentUser);
+
             try {
-                const diariesRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'diaries');
-                await addDoc(diariesRef, newEntry);
+                if (currentUser && db) {
+                    const diariesRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'diaries');
+                    const { id, ...firestorePayload } = newEntry;
+                    const docRef = await addDoc(diariesRef, firestorePayload);
+                    // Kemas kini ID tempatan kepada ID dokumen Firebase sebenar
+                    diaries = diaries.map(d => d.id === tempId ? { ...d, id: docRef.id } : d);
+                    persistDiariesToAllLocalKeys(diaries, currentUser);
+                }
                 clearEditor();
                 showToast(currentLang === 'ms' ? 'Alhamdulillah, catatan diari disimpan.' : 'Alhamdulillah, diary entry saved.');
                 
                 setTimeout(() => {
                     switchTab('pilih');
-                }, 600);
+                }, 500);
             } catch (err) {
-                console.error('Error saving diary:', err);
-                const errDetail = err && err.code ? ` (${err.code})` : '';
-                showToast(currentLang === 'ms' ? `Gagal menyimpan catatan${errDetail}` : `Failed to save entry${errDetail}`);
+                console.error('Error saving diary to cloud (saved locally):', err);
+                clearEditor();
+                showToast(currentLang === 'ms' ? 'Disimpan dalam peranti (Sandaran tempatan).' : 'Saved locally on device.');
+                setTimeout(() => {
+                    switchTab('pilih');
+                }, 500);
             }
         };
 
@@ -1595,11 +1670,20 @@
         };
 
         async function deleteDiaryEntry(entryId) {
-            if (!currentUser || !db) return;
+            // Padam dari senarai & sandaran tempatan terlebih dahulu
+            diaries = diaries.filter(d => d.id !== entryId);
+            persistDiariesToAllLocalKeys(diaries, currentUser);
+            updateDiaryBadge();
+            renderDiaryList();
+            closeDiaryModal();
+
+            if (!currentUser || !db || String(entryId).startsWith('local_')) {
+                showToast(currentLang === 'ms' ? 'Catatan diari telah dipadam.' : 'Diary entry deleted.');
+                return;
+            }
             try {
                 const entryRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'diaries', entryId);
                 await deleteDoc(entryRef);
-                closeDiaryModal();
                 showToast(currentLang === 'ms' ? 'Catatan diari telah dipadam.' : 'Diary entry deleted.');
             } catch (err) {
                 console.error('Delete error:', err);
@@ -1800,12 +1884,13 @@
                 const appleIconEl = document.getElementById('pwaAppleIcon');
                 if (appleIconEl) appleIconEl.href = iconUrl;
 
-                // Jana manifest.json secara terbina dalam (inline Blob) supaya Chrome mengesan mod skrin penuh (standalone)
+                // Guna laluan penuh semasa supaya GitHub Pages (/jurnal-qalbu/) tidak keluar 404 bila refresh
+                const currentBaseUrl = window.location.href.split('#')[0].split('?')[0];
                 const manifestData = {
                     name: 'Jurnal Qalbu',
                     short_name: 'Jurnal Qalbu',
-                    start_url: window.location.origin + '/',
-                    scope: window.location.origin + '/',
+                    start_url: currentBaseUrl,
+                    scope: currentBaseUrl,
                     display: 'standalone',
                     orientation: 'portrait',
                     background_color: '#FAF8F5',
