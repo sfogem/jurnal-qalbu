@@ -504,6 +504,14 @@
                             class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-cream-300 dark:border-slate-700 text-sm text-sage-800 dark:text-slate-100 focus:outline-none focus:border-sage-500">
                     </div>
 
+                    <div class="flex items-center justify-between pt-0.5">
+                        <label for="rememberMeCheckbox" class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="rememberMeCheckbox" checked
+                                class="w-4 h-4 rounded border-cream-300 dark:border-slate-600 text-sage-700 focus:ring-sage-500 bg-white dark:bg-slate-800">
+                            <span id="labelRememberMe" class="text-xs font-medium text-sage-700 dark:text-slate-300">Ingat saya (Kekal log masuk)</span>
+                        </label>
+                    </div>
+
                     <p id="authErrorMsg" class="hidden text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/50 rounded-lg p-2.5"></p>
 
                     <button type="submit" id="authSubmitBtn"
@@ -545,7 +553,10 @@
             EmailAuthProvider,
             linkWithCredential,
             updateProfile,
-            signOut
+            signOut,
+            setPersistence,
+            browserLocalPersistence,
+            browserSessionPersistence
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
             getFirestore,
@@ -616,6 +627,7 @@
                 labelAuthEmail: 'Alamat Emel',
                 labelAuthPassword: 'Kata Laluan',
                 placeholderAuthPassword: 'Minimum 6 aksara',
+                labelRememberMe: 'Ingat saya (Kekal log masuk)',
                 btnSubmitRegister: 'Daftar & Segerakkan Data',
                 btnSubmitLogin: 'Log Masuk Akaun',
                 footerText: 'Jurnal Qalbu • Ruang Menulis & Muhasabah Harian Berpandukan Al-Quran'
@@ -677,6 +689,7 @@
                 labelAuthEmail: 'Email Address',
                 labelAuthPassword: 'Password',
                 placeholderAuthPassword: 'Minimum 6 characters',
+                labelRememberMe: 'Remember me (Stay signed in)',
                 btnSubmitRegister: 'Register & Sync Data',
                 btnSubmitLogin: 'Sign In to Account',
                 footerText: 'Jurnal Qalbu • Daily Islamic Journaling & Quranic Reflection'
@@ -1078,6 +1091,7 @@
             document.getElementById('labelAuthEmail').textContent = t.labelAuthEmail;
             document.getElementById('labelAuthPassword').textContent = t.labelAuthPassword;
             document.getElementById('authPasswordInput').placeholder = t.placeholderAuthPassword;
+            document.getElementById('labelRememberMe').textContent = t.labelRememberMe;
             document.getElementById('authSubmitBtn').textContent = authMode === 'register' ? t.btnSubmitRegister : t.btnSubmitLogin;
 
             document.getElementById('footerText').textContent = t.footerText;
@@ -1091,6 +1105,19 @@
 
             updateSyncIndicator(true, UI_STRINGS[currentLang].syncOnline);
 
+            // Muatkan sandaran tempatan mengikut UID akaun pengguna dahulu supaya pantas & tidak hilang
+            const localCacheKey = `jurnal_qalbu_entries_${userId}`;
+            try {
+                const cached = JSON.parse(localStorage.getItem(localCacheKey) || '[]');
+                if (Array.isArray(cached) && cached.length > 0) {
+                    diaries = cached;
+                    updateDiaryBadge();
+                    renderDiaryList();
+                }
+            } catch (e) {
+                console.warn('Local cache read skipped:', e);
+            }
+
             const diariesRef = collection(db, 'artifacts', appId, 'users', userId, 'diaries');
             unsubscribeDiaries = onSnapshot(
                 diariesRef,
@@ -1101,11 +1128,16 @@
                     });
                     loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                     diaries = loaded;
+                    try {
+                        localStorage.setItem(localCacheKey, JSON.stringify(loaded));
+                    } catch (e) {}
                     updateDiaryBadge();
                     renderDiaryList();
                 },
                 (error) => {
                     console.error('Firestore diaries snapshot error:', error);
+                    updateSyncIndicator(false, error.code || 'Ralat Pangkalan Data');
+                    showToast(`Ralat bacaan data: ${error.code || error.message}`);
                 }
             );
 
@@ -1162,6 +1194,11 @@
         // 8. ACCOUNT MODAL & AUTH HANDLERS
         window.openAuthModal = function () {
             document.getElementById('authErrorMsg').classList.add('hidden');
+            const savedEmail = localStorage.getItem('jurnal_qalbu_remembered_email');
+            if (savedEmail) {
+                document.getElementById('authEmailInput').value = savedEmail;
+                document.getElementById('rememberMeCheckbox').checked = true;
+            }
             const modal = document.getElementById('authModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1202,6 +1239,7 @@
             const email = document.getElementById('authEmailInput').value.trim();
             const password = document.getElementById('authPasswordInput').value;
             const displayName = document.getElementById('authNameInput').value.trim();
+            const rememberMe = document.getElementById('rememberMeCheckbox').checked;
             const errorBox = document.getElementById('authErrorMsg');
             const submitBtn = document.getElementById('authSubmitBtn');
 
@@ -1211,6 +1249,13 @@
             submitBtn.textContent = currentLang === 'ms' ? 'Sila tunggu...' : 'Please wait...';
 
             try {
+                await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+                if (rememberMe) {
+                    localStorage.setItem('jurnal_qalbu_remembered_email', email);
+                } else {
+                    localStorage.removeItem('jurnal_qalbu_remembered_email');
+                }
+
                 if (authMode === 'register') {
                     if (auth.currentUser && auth.currentUser.isAnonymous) {
                         const credential = EmailAuthProvider.credential(email, password);
@@ -1424,7 +1469,8 @@
                 }, 600);
             } catch (err) {
                 console.error('Error saving diary:', err);
-                showToast(currentLang === 'ms' ? 'Gagal menyimpan catatan.' : 'Failed to save entry.');
+                const errDetail = err && err.code ? ` (${err.code})` : '';
+                showToast(currentLang === 'ms' ? `Gagal menyimpan catatan${errDetail}` : `Failed to save entry${errDetail}`);
             }
         };
 
