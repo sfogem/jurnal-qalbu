@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jurnal Qalbu — Diari Harian & Tadabbur Al-Quran</title>
+    
+    <!-- PWA / Mobile App Meta Tags (Untuk Pasang di Skrin Utama Telefon) -->
+    <meta name="theme-color" content="#2F4F4F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Jurnal Qalbu">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Ruang Menulis Diari Harian & Tadabbur Al-Quran">
+    <link id="dynamicManifestLink" rel="manifest" href="/manifest.json">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Amiri (for Arabic Quranic text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        arabic: ['"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFCFB',
+                            100: '#FAF8F5',
+                            200: '#F2EDE4',
+                            300: '#E5DDD0',
+                        },
+                        sage: {
+                            50: '#F2F7F4',
+                            100: '#E0ECE5',
+                            200: '#C2D9CC',
+                            500: '#4A7C59',
+                            600: '#3B6447',
+                            700: '#2F4F4F',
+                            800: '#233B3B',
+                            900: '#162626',
+                        },
+                        gold: {
+                            100: '#FBF6EB',
+                            400: '#D4B475',
+                            500: '#C5A059',
+                            600: '#A8843E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+            line-height: 2.1;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-cream-100 text-sage-800 dark:bg-slate-950 dark:text-slate-100 selection:bg-sage-200 selection:text-sage-800 dark:selection:bg-sage-700 dark:selection:text-white">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-cream-50/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-cream-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col gap-3 py-3.5">
+                
+                <!-- Top Row: Brand Logo + Language Toggle + Theme Toggle + Account -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('tulis')">
+                        <div class="w-9 h-9 rounded-xl bg-sage-700 dark:bg-sage-600 flex items-center justify-center text-gold-400 shadow-sm shrink-0">
+                            <i data-lucide="book-open-heart" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-base sm:text-lg tracking-tight text-sage-800 dark:text-slate-100 leading-none">Jurnal Qalbu</h1>
+                            <p id="brandSubtitle" class="text-[11px] text-sage-500 dark:text-slate-400 font-medium mt-0.5">Luahan Hati & Tadabbur</p>
+                        </div>
+                    </div>
+
+                    <!-- Controls: Language, Dark/Light Theme, Account -->
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <!-- Sync Status Pill (Desktop) -->
+                        <div id="syncStatusPill" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-sage-600 dark:text-slate-300 bg-sage-50 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-sage-200/70 dark:border-slate-700">
+                            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span id="syncLabel">Menyambung...</span>
+                        </div>
+
+                        <!-- Language Switcher (BM / EN) -->
+                        <button id="langToggleBtn" onclick="toggleLanguage()" type="button" title="Tukar Bahasa / Switch Language"
+                            class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-cream-200/80 dark:bg-slate-800 hover:bg-cream-300/70 dark:hover:bg-slate-700 text-sage-800 dark:text-slate-200 text-xs font-bold border border-cream-300/60 dark:border-slate-700 transition">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-sage-600 dark:text-gold-400"></i>
+                            <span id="langBadgeText">BM</span>
+                        </button>
+
+                        <!-- Dark / Light Mode Toggle -->
+                        <button id="themeToggleBtn" onclick="toggleTheme()" type="button" title="Mod Gelap / Cerah"
+                            class="p-2 rounded-xl bg-cream-200/80 dark:bg-slate-800 hover:bg-cream-300/70 dark:hover:bg-slate-700 text-sage-800 dark:text-gold-400 border border-cream-300/60 dark:border-slate-700 transition">
+                            <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+                            <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4"></i>
+                        </button>
+
+                        <!-- User Account Button -->
+                        <button id="accountBtn" onclick="openAuthModal()" type="button"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 dark:bg-sage-600 dark:hover:bg-sage-500 text-white text-xs font-semibold shadow-xs transition">
+                            <i data-lucide="user-circle" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                            <span id="accountBtnText" class="max-w-[95px] sm:max-w-none truncate">Akaun</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: 3 Main Menu Tabs -->
+                <nav class="flex items-center bg-cream-200/70 dark:bg-slate-800/90 p-1 rounded-xl border border-cream-300/60 dark:border-slate-700/80" role="tablist">
+                    <button id="tab-tulis" onclick="switchTab('tulis')" role="tab"
+                        class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white dark:bg-slate-900 text-sage-800 dark:text-white shadow-sm">
+                        <i data-lucide="pen-line" class="w-4 h-4 text-sage-600 dark:text-gold-400"></i>
+                        <span id="navTextTulis">Tulis Diary</span>
+                    </button>
+                    
+                    <button id="tab-pilih" onclick="switchTab('pilih')" role="tab"
+                        class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-sage-600 dark:text-slate-400 hover:text-sage-800 dark:hover:text-white transition-all duration-200">
+                        <i data-lucide="library" class="w-4 h-4"></i>
+                        <span id="navTextPilih">Pilih Diary</span>
+                        <span id="diaryCountBadge" class="ml-0.5 text-[11px] bg-sage-100 dark:bg-slate-700 text-sage-700 dark:text-slate-200 px-1.5 py-0.2 rounded-full font-semibold">0</span>
+                    </button>
+                    
+                    <button id="tab-quotes" onclick="switchTab('quotes')" role="tab"
+                        class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-sage-600 dark:text-slate-400 hover:text-sage-800 dark:hover:text-white transition-all duration-200">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span id="navTextQuotes">Quotes Al-Quran</span>
+                    </button>
+                </nav>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: TULIS DIARY                        -->
+        <!-- ========================================== -->
+        <section id="view-tulis" class="fade-in space-y-6">
+            
+            <!-- Greeting & Date Banner -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-cream-200 dark:border-slate-800 pb-4">
+                <div>
+                    <p id="greetingSub" class="text-xs uppercase tracking-wider font-semibold text-gold-600 dark:text-gold-400 mb-1">Assalamualaikum, Selamat Datang</p>
+                    <h2 id="greetingMain" class="text-xl sm:text-2xl font-bold text-sage-800 dark:text-slate-100">Apa yang sedang dirasai hatimu hari ini?</h2>
+                </div>
+                <div class="text-left sm:text-right">
+                    <p id="gregorianDate" class="text-sm font-semibold text-sage-700 dark:text-slate-300"></p>
+                    <p id="hijriDate" class="text-xs text-sage-500 dark:text-slate-400 font-medium"></p>
+                </div>
+            </div>
+
+            <!-- Step 1: Expanded Mood Selector -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-cream-200 dark:border-slate-800 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <label id="moodSectionLabel" class="block text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-slate-400">
+                        1. Pilih Emosi Semasa (Untuk Ayat Pujukan Al-Quran)
+                    </label>
+                    <span id="selectedMoodIndicator" class="text-xs font-semibold text-sage-700 dark:text-gold-400 bg-sage-50 dark:bg-slate-800 px-2.5 py-0.5 rounded-full"></span>
+                </div>
+                <div id="moodSelector" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                    <!-- Expanded mood buttons injected by JS -->
+                </div>
+            </div>
+
+            <!-- Step 2: Dynamic Quranic Verse Card -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sage-700 to-sage-800 dark:from-slate-800 dark:to-slate-900 text-cream-50 p-5 sm:p-7 shadow-md border border-sage-600 dark:border-slate-700">
+                <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gold-500/10 pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-sage-500/20 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span id="quoteMoodTag" class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/10 text-gold-400 px-3 py-1 rounded-full border border-white/10">
+                            <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                            <span>Ayat untuk jiwa yang Tenang</span>
+                        </span>
+                        
+                        <button type="button" onclick="refreshMoodVerse()"
+                            class="inline-flex items-center gap-1.5 text-xs font-medium text-cream-200 hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span id="btnOtherVerse">Ayat Lain</span>
+                        </button>
+                    </div>
+
+                    <!-- Arabic Verse -->
+                    <p id="editorArabicText" class="arabic-text text-2xl sm:text-3xl text-right text-white font-normal mb-4">
+                        أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
+                    </p>
+
+                    <!-- Translation -->
+                    <p id="editorTranslationText" class="text-sm sm:text-base text-cream-100 dark:text-slate-200 leading-relaxed italic mb-3">
+                        "Ketahuilah dengan mengingati Allah itu, tenang tenteramlah hati manusia."
+                    </p>
+
+                    <!-- Surah Reference -->
+                    <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                        <span id="editorSurahRef" class="text-xs font-semibold text-gold-400 tracking-wide">
+                            Surah Ar-Ra'd : 28
+                        </span>
+                        <button type="button" onclick="shareCurrentEditorQuote()"
+                            class="inline-flex items-center gap-1 text-[11px] font-medium text-cream-200 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">
+                            <i data-lucide="share-2" class="w-3 h-3"></i>
+                            <span id="btnShareEditorVerse">Kongsi Ayat</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Distraction-Free Diary Writing Card -->
+            <form id="diaryForm" onsubmit="saveDiaryEntry(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-cream-200 dark:border-slate-800 shadow-sm space-y-5">
+                
+                <!-- Guided Reflection Prompt Helper -->
+                <div class="bg-cream-100 dark:bg-slate-800/80 rounded-xl p-3.5 border border-cream-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-start gap-2.5">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-gold-600 dark:text-gold-400 shrink-0 mt-0.5"></i>
+                        <div>
+                            <p id="promptHeaderLabel" class="text-[11px] font-semibold uppercase tracking-wider text-sage-500 dark:text-slate-400">Soalan Muhasabah Hari Ini</p>
+                            <p id="reflectionPromptText" class="text-xs sm:text-sm font-medium text-sage-800 dark:text-slate-200 mt-0.5">
+                                Apa nikmat kecil atau besar daripada Allah yang paling aku syukuri hari ini?
+                            </p>
+                        </div>
+                    </div>
+                    <button id="btnNextPrompt" type="button" onclick="nextPrompt()" class="self-end sm:self-center shrink-0 text-xs font-semibold text-sage-600 dark:text-gold-400 hover:text-sage-800 dark:hover:text-gold-300 underline underline-offset-2">
+                        Tukar Soalan
+                    </button>
+                </div>
+
+                <!-- Title Input -->
+                <div>
+                    <label id="labelDiaryTitle" for="diaryTitle" class="block text-xs font-semibold text-sage-600 dark:text-slate-300 mb-1.5">Tajuk Catatan</label>
+                    <input type="text" id="diaryTitle" required placeholder="Contoh: Belajar bersabar dengan ujian hari ini..."
+                        class="w-full px-4 py-3 rounded-xl bg-cream-50 dark:bg-slate-800 border border-cream-300 dark:border-slate-700 text-sage-800 dark:text-slate-100 placeholder-sage-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 font-medium text-sm sm:text-base transition">
+                </div>
+
+                <!-- Content Textarea -->
+                <div>
+                    <label id="labelDiaryContent" for="diaryContent" class="block text-xs font-semibold text-sage-600 dark:text-slate-300 mb-1.5">Luahan Hati & Catatan Harian</label>
+                    <textarea id="diaryContent" rows="7" required placeholder="Tuliskan apa sahaja yang terbuku di hati. Ini adalah ruang selamat antara kamu dan Penciptamu..."
+                        class="w-full px-4 py-3.5 rounded-xl bg-cream-50 dark:bg-slate-800 border border-cream-300 dark:border-slate-700 text-sage-800 dark:text-slate-100 placeholder-sage-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 leading-relaxed text-sm sm:text-base transition resize-y"></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
+                    <button id="btnClearEditor" type="button" onclick="clearEditor()"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-sage-500 dark:text-slate-400 hover:text-sage-700 dark:hover:text-slate-200 hover:bg-cream-100 dark:hover:bg-slate-800 transition">
+                        Kosongkan Ruangan
+                    </button>
+                    
+                    <button type="submit"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-sage-700 hover:bg-sage-800 dark:bg-sage-600 dark:hover:bg-sage-500 text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i>
+                        <span id="btnSaveDiary">Simpan Diary</span>
+                    </button>
+                </div>
+            </form>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: PILIH DIARY (ARKIB CATATAN)        -->
+        <!-- ========================================== -->
+        <section id="view-pilih" class="hidden fade-in space-y-6">
+            
+            <div class="border-b border-cream-200 dark:border-slate-800 pb-4">
+                <p id="archiveSub" class="text-xs uppercase tracking-wider font-semibold text-gold-600 dark:text-gold-400 mb-1">Jejak Muhasabah Diri</p>
+                <h2 id="archiveTitle" class="text-2xl font-bold text-sage-800 dark:text-slate-100">Pilih Diary & Catatan Lepas</h2>
+                <p id="archiveDesc" class="text-sm text-sage-500 dark:text-slate-400 mt-1">Imbas kembali perjalanan perasaan dan ayat-ayat Al-Quran yang menemani harimu.</p>
+            </div>
+
+            <!-- Search & Mood Filter Controls -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-cream-200 dark:border-slate-800 shadow-sm space-y-3">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-sage-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="diarySearchInput" oninput="renderDiaryList()" placeholder="Cari tajuk, isi catatan, atau nama surah..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream-50 dark:bg-slate-800 border border-cream-200 dark:border-slate-700 text-sm text-sage-800 dark:text-slate-100 placeholder-sage-400 dark:placeholder-slate-500 focus:outline-none focus:border-sage-500">
+                </div>
+
+                <!-- Filter Pills -->
+                <div id="archiveMoodFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Filter buttons rendered via JS -->
+                </div>
+            </div>
+
+            <!-- Saved Diaries Grid -->
+            <div id="diaryListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Cards rendered via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="diaryEmptyState" class="hidden text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-cream-200 dark:border-slate-800 px-4">
+                <div class="w-12 h-12 rounded-full bg-sage-50 dark:bg-slate-800 text-sage-500 dark:text-gold-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+                <h3 id="emptyDiaryTitle" class="text-base font-bold text-sage-800 dark:text-slate-100">Tiada catatan dijumpai</h3>
+                <p id="emptyDiaryDesc" class="text-xs sm:text-sm text-sage-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-4">
+                    Belum ada diari untuk carian atau emosi ini. Mulakan catatan pertamamu hari ini.
+                </p>
+                <button onclick="switchTab('tulis')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-700 dark:bg-sage-600 text-white text-xs font-semibold hover:bg-sage-800 transition">
+                    <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                    <span id="emptyDiaryBtn">Tulis Diary Sekarang</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: QUOTES FROM AL-QURAN               -->
+        <!-- ========================================== -->
+        <section id="view-quotes" class="hidden fade-in space-y-6">
+            
+            <div class="border-b border-cream-200 dark:border-slate-800 pb-4">
+                <p id="quotesSub" class="text-xs uppercase tracking-wider font-semibold text-gold-600 dark:text-gold-400 mb-1">Penawar & Petunjuk Jiwa</p>
+                <h2 id="quotesTitle" class="text-2xl font-bold text-sage-800 dark:text-slate-100">Quotes from Al-Quran</h2>
+                <p id="quotesDesc" class="text-sm text-sage-500 dark:text-slate-400 mt-1">Pilih ayat mengikut situasi hatimu, simpan, atau terus jadikan inspirasi untuk menulis diari.</p>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="quoteCategoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Category buttons rendered via JS -->
+            </div>
+
+            <!-- Quran Quotes List -->
+            <div id="quotesContainer" class="space-y-4">
+                <!-- Quote cards rendered via JS -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL: READ FULL DIARY ENTRY               -->
+    <!-- ========================================== -->
+    <div id="diaryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sage-900/70 dark:bg-black/80 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-cream-50 dark:bg-slate-900 w-full max-w-2xl rounded-2xl shadow-xl border border-cream-200 dark:border-slate-800 overflow-hidden my-auto fade-in">
+            <div class="flex items-center justify-between px-5 py-4 bg-white dark:bg-slate-900 border-b border-cream-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span id="modalMoodBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-100 dark:bg-slate-800 text-sage-700 dark:text-gold-400"></span>
+                    <span id="modalDateText" class="text-xs text-sage-500 dark:text-slate-400 font-medium"></span>
+                </div>
+                <button onclick="closeDiaryModal()" class="p-1.5 rounded-lg text-sage-500 dark:text-slate-400 hover:bg-cream-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-7 space-y-5 max-h-[75vh] overflow-y-auto">
+                <div class="rounded-xl bg-sage-700 dark:bg-slate-800 text-cream-50 p-4 sm:p-5 border border-sage-600 dark:border-slate-700">
+                    <p id="modalArabicText" class="arabic-text text-xl sm:text-2xl text-right text-white mb-2.5"></p>
+                    <p id="modalTranslationText" class="text-xs sm:text-sm text-cream-100 dark:text-slate-200 italic mb-2"></p>
+                    <p id="modalSurahRef" class="text-xs font-semibold text-gold-400"></p>
+                </div>
+
+                <div>
+                    <p id="modalHijriText" class="text-xs text-gold-600 dark:text-gold-400 font-semibold mb-1"></p>
+                    <h3 id="modalTitle" class="text-xl font-bold text-sage-800 dark:text-slate-100 mb-3"></h3>
+                    <div id="modalContent" class="text-sm sm:text-base text-sage-700 dark:text-slate-200 leading-relaxed whitespace-pre-line bg-white dark:bg-slate-800/70 p-4 sm:p-5 rounded-xl border border-cream-200 dark:border-slate-700"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between px-5 py-3.5 bg-white dark:bg-slate-900 border-t border-cream-200 dark:border-slate-800">
+                <button id="modalDeleteBtn" type="button"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 px-3 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span id="btnModalDelete">Padam Catatan</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="modalShareBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-100 dark:bg-slate-800 hover:bg-cream-200 dark:hover:bg-slate-700 text-sage-700 dark:text-slate-200 text-xs font-semibold transition">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        <span id="btnModalShare">Kongsi Refleksi</span>
+                    </button>
+                    <button id="btnModalClose" onclick="closeDiaryModal()"
+                        class="px-5 py-2 rounded-xl bg-sage-700 dark:bg-sage-600 text-white text-xs font-semibold hover:bg-sage-800 transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: AKAUN PENGGUNA (LOGIN / DAFTAR)     -->
+    <!-- ========================================== -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sage-900/70 dark:bg-black/80 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-cream-50 dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-xl border border-cream-200 dark:border-slate-800 overflow-hidden my-auto fade-in">
+            <div class="flex items-center justify-between px-5 py-4 bg-white dark:bg-slate-900 border-b border-cream-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-sage-700 dark:bg-sage-600 text-gold-400 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 id="authModalTitle" class="text-sm font-bold text-sage-800 dark:text-slate-100">Akaun & Penyegerakan Awan</h3>
+                        <p id="authModalSub" class="text-[11px] text-sage-500 dark:text-slate-400">Simpan diari merentas telefon & komputer</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg text-sage-500 dark:text-slate-400 hover:bg-cream-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Logged-in Account Profile View -->
+            <div id="authLoggedInView" class="hidden p-6 space-y-4">
+                <div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-cream-200 dark:border-slate-700 space-y-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-sage-100 dark:bg-slate-700 text-sage-700 dark:text-gold-400 flex items-center justify-center font-bold text-base">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p id="userDisplayName" class="text-sm font-bold text-sage-800 dark:text-slate-100 truncate">Pengguna Jurnal Qalbu</p>
+                            <p id="userDisplayEmail" class="text-xs text-sage-500 dark:text-slate-400 truncate"></p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-cream-100 dark:border-slate-700 flex items-center justify-between text-[11px]">
+                        <span id="authUidLabel" class="text-sage-500 dark:text-slate-400">ID Akaun:</span>
+                        <span id="userDisplayUid" class="font-mono text-sage-700 dark:text-slate-300 select-all"></span>
+                    </div>
+                </div>
+
+                <p id="authSyncInfoText" class="text-xs text-sage-600 dark:text-slate-300 leading-relaxed bg-sage-50 dark:bg-slate-800/60 p-3 rounded-xl border border-sage-100 dark:border-slate-700">
+                    Semua catatan diari dan ayat kegemaran anda disegerakkan secara automatik dan peribadi di awan. Anda boleh log masuk menggunakan emel yang sama di peranti lain.
+                </p>
+
+                <button type="button" onclick="handleSignOut()"
+                    class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/70 dark:bg-red-950/40 hover:bg-red-100 text-red-700 dark:text-red-400 text-xs font-semibold transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span id="btnSignOut">Log Keluar Akaun</span>
+                </button>
+            </div>
+
+            <!-- Login / Register Form View -->
+            <div id="authGuestView" class="p-6 space-y-4">
+                <div class="bg-gold-100/80 dark:bg-slate-800 border border-gold-400/40 dark:border-slate-700 rounded-xl p-3 text-xs text-sage-800 dark:text-slate-200 space-y-1">
+                    <p class="font-semibold flex items-center gap-1.5 text-gold-600 dark:text-gold-400">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                        <span id="guestModeTitle">Mod Sesi Pantas Aktif</span>
+                    </p>
+                    <p id="guestModeDesc" class="text-sage-600 dark:text-slate-400 leading-relaxed">
+                        Daftar akaun percuma dengan emel untuk mengekalkan semua diari anda supaya boleh dibuka di telefon atau komputer lain.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 bg-cream-200/70 dark:bg-slate-800 p-1 rounded-xl">
+                    <button type="button" id="authModeRegisterBtn" onclick="setAuthMode('register')"
+                        class="py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sage-800 dark:text-white shadow-xs transition">
+                        Daftar Akaun Baru
+                    </button>
+                    <button type="button" id="authModeLoginBtn" onclick="setAuthMode('login')"
+                        class="py-1.5 rounded-lg text-xs font-medium text-sage-600 dark:text-slate-400 hover:text-sage-800 dark:hover:text-white transition">
+                        Log Masuk
+                    </button>
+                </div>
+
+                <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                    <div id="authNameField">
+                        <label id="labelAuthName" for="authNameInput" class="block text-xs font-semibold text-sage-700 dark:text-slate-300 mb-1">Nama Panggilan</label>
+                        <input type="text" id="authNameInput" placeholder="Contoh: Aisyah / Ahmad"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-cream-300 dark:border-slate-700 text-sm text-sage-800 dark:text-slate-100 focus:outline-none focus:border-sage-500">
+                    </div>
+
+                    <div>
+                        <label id="labelAuthEmail" for="authEmailInput" class="block text-xs font-semibold text-sage-700 dark:text-slate-300 mb-1">Alamat Emel</label>
+                        <input type="email" id="authEmailInput" required placeholder="nama@emel.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-cream-300 dark:border-slate-700 text-sm text-sage-800 dark:text-slate-100 focus:outline-none focus:border-sage-500">
+                    </div>
+
+                    <div>
+                        <label id="labelAuthPassword" for="authPasswordInput" class="block text-xs font-semibold text-sage-700 dark:text-slate-300 mb-1">Kata Laluan</label>
+                        <input type="password" id="authPasswordInput" required minlength="6" placeholder="Minimum 6 aksara"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-cream-300 dark:border-slate-700 text-sm text-sage-800 dark:text-slate-100 focus:outline-none focus:border-sage-500">
+                    </div>
+
+                    <p id="authErrorMsg" class="hidden text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/50 rounded-lg p-2.5"></p>
+
+                    <button type="submit" id="authSubmitBtn"
+                        class="w-full py-3 px-4 rounded-xl bg-sage-700 hover:bg-sage-800 dark:bg-sage-600 dark:hover:bg-sage-500 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                        Daftar & Segerakkan Data
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TOAST NOTIFICATION                         -->
+    <!-- ========================================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-2.5 bg-sage-800 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-sage-600 dark:border-slate-700 text-xs sm:text-sm font-medium">
+            <i data-lucide="check-circle" class="w-4 h-4 text-gold-400 shrink-0"></i>
+            <span id="toastMessage">Berjaya disimpan!</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-6 text-center text-xs text-sage-500 dark:text-slate-400 border-t border-cream-200/70 dark:border-slate-800">
+        <p id="footerText">Jurnal Qalbu &bull; Ruang Menulis & Muhasabah Harian Berpandukan Al-Quran</p>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC (FIREBASE)    -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            EmailAuthProvider,
+            linkWithCredential,
+            updateProfile,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            addDoc,
+            deleteDoc,
+            onSnapshot,
+            collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. TRANSLATIONS & UI DICTIONARY (BM / EN)
+        const UI_STRINGS = {
+            ms: {
+                brandSubtitle: 'Luahan Hati & Tadabbur',
+                navTulis: 'Tulis Diary',
+                navPilih: 'Pilih Diary',
+                navQuotes: 'Quotes Al-Quran',
+                accountGuest: 'Akaun',
+                syncOnline: 'Awan Aktif',
+                syncConnecting: 'Menyambung...',
+                syncOffline: 'Mod Luar Talian',
+                greetingSub: 'Assalamualaikum, Selamat Datang',
+                greetingMain: 'Apa yang sedang dirasai hatimu hari ini?',
+                moodSectionLabel: '1. Pilih Emosi Semasa (Untuk Ayat Pujukan Al-Quran)',
+                btnOtherVerse: 'Ayat Lain',
+                btnShareVerse: 'Kongsi Ayat',
+                promptHeaderLabel: 'Soalan Muhasabah Hari Ini',
+                btnNextPrompt: 'Tukar Soalan',
+                labelDiaryTitle: 'Tajuk Catatan',
+                placeholderDiaryTitle: 'Contoh: Belajar bersabar dengan ujian hari ini...',
+                labelDiaryContent: 'Luahan Hati & Catatan Harian',
+                placeholderDiaryContent: 'Tuliskan apa sahaja yang terbuku di hati. Ini adalah ruang selamat antara kamu dan Penciptamu...',
+                btnClearEditor: 'Kosongkan Ruangan',
+                btnSaveDiary: 'Simpan Diary',
+                archiveSub: 'Jejak Muhasabah Diri',
+                archiveTitle: 'Pilih Diary & Catatan Lepas',
+                archiveDesc: 'Imbas kembali perjalanan perasaan dan ayat-ayat Al-Quran yang menemani harimu.',
+                placeholderSearch: 'Cari tajuk, isi catatan, atau nama surah...',
+                filterAll: 'Semua Catatan',
+                readFull: 'Baca penuh →',
+                emptyDiaryTitle: 'Tiada catatan dijumpai',
+                emptyDiaryDesc: 'Belum ada diari untuk carian atau emosi ini. Mulakan catatan pertamamu hari ini.',
+                emptyDiaryBtn: 'Tulis Diary Sekarang',
+                quotesSub: 'Penawar & Petunjuk Jiwa',
+                quotesTitle: 'Quotes from Al-Quran',
+                quotesDesc: 'Pilih ayat mengikut situasi hatimu, simpan, atau terus jadikan inspirasi untuk menulis diari.',
+                btnWriteFromQuote: 'Tulis Diari Dari Ayat Ini',
+                btnShareQuote: 'Kongsi',
+                btnSaveQuote: 'Simpan',
+                btnSavedQuote: 'Disimpan',
+                emptyQuotesTitle: 'Tiada ayat dalam kategori ini lagi.',
+                emptyQuotesDesc: 'Klik ikon simpan pada mana-mana ayat untuk mengumpulnya di sini.',
+                btnModalDelete: 'Padam Catatan',
+                btnModalShare: 'Kongsi Refleksi',
+                btnModalClose: 'Tutup',
+                authModalTitle: 'Akaun & Penyegerakan Awan',
+                authModalSub: 'Simpan diari merentas telefon & komputer',
+                authUidLabel: 'ID Akaun:',
+                authSyncInfoText: 'Semua catatan diari dan ayat kegemaran anda disegerakkan secara automatik dan peribadi di awan. Anda boleh log masuk menggunakan emel yang sama di peranti lain.',
+                btnSignOut: 'Log Keluar Akaun',
+                guestModeTitle: 'Mod Sesi Pantas Aktif',
+                guestModeDesc: 'Daftar akaun percuma dengan emel untuk mengekalkan semua diari anda supaya boleh dibuka di telefon atau komputer lain.',
+                tabRegister: 'Daftar Akaun Baru',
+                tabLogin: 'Log Masuk',
+                labelAuthName: 'Nama Panggilan',
+                placeholderAuthName: 'Contoh: Aisyah / Ahmad',
+                labelAuthEmail: 'Alamat Emel',
+                labelAuthPassword: 'Kata Laluan',
+                placeholderAuthPassword: 'Minimum 6 aksara',
+                btnSubmitRegister: 'Daftar & Segerakkan Data',
+                btnSubmitLogin: 'Log Masuk Akaun',
+                footerText: 'Jurnal Qalbu • Ruang Menulis & Muhasabah Harian Berpandukan Al-Quran'
+            },
+            en: {
+                brandSubtitle: 'Heartfelt Journal & Tadabbur',
+                navTulis: 'Write Diary',
+                navPilih: 'Browse Diary',
+                navQuotes: 'Quran Quotes',
+                accountGuest: 'Account',
+                syncOnline: 'Cloud Synced',
+                syncConnecting: 'Connecting...',
+                syncOffline: 'Offline Mode',
+                greetingSub: 'Assalamualaikum, Welcome Back',
+                greetingMain: 'What is your heart feeling today?',
+                moodSectionLabel: '1. Select Current Emotion (For Comforting Quranic Verse)',
+                btnOtherVerse: 'Another Verse',
+                btnShareVerse: 'Share Verse',
+                promptHeaderLabel: "Today's Reflection Prompt",
+                btnNextPrompt: 'Change Prompt',
+                labelDiaryTitle: 'Entry Title',
+                placeholderDiaryTitle: 'Example: Learning patience through today’s test...',
+                labelDiaryContent: 'Heartfelt Reflections & Daily Notes',
+                placeholderDiaryContent: 'Write freely whatever is weighing on your heart. This is a safe space between you and your Creator...',
+                btnClearEditor: 'Clear Fields',
+                btnSaveDiary: 'Save Diary',
+                archiveSub: 'Path of Self-Reflection',
+                archiveTitle: 'Browse Diary & Past Entries',
+                archiveDesc: 'Look back at your emotional journey and the Quranic verses that accompanied your days.',
+                placeholderSearch: 'Search title, content, or surah name...',
+                filterAll: 'All Entries',
+                readFull: 'Read full →',
+                emptyDiaryTitle: 'No entries found',
+                emptyDiaryDesc: 'There are no diary entries for this search or emotion yet. Start your first note today.',
+                emptyDiaryBtn: 'Write Diary Now',
+                quotesSub: 'Healing & Guidance for the Soul',
+                quotesTitle: 'Quotes from Al-Quran',
+                quotesDesc: 'Choose verses matching your state of heart, bookmark them, or turn them into a diary reflection.',
+                btnWriteFromQuote: 'Write Diary From This Verse',
+                btnShareQuote: 'Share',
+                btnSaveQuote: 'Save',
+                btnSavedQuote: 'Saved',
+                emptyQuotesTitle: 'No verses in this category yet.',
+                emptyQuotesDesc: 'Tap the save icon on any verse to collect it here.',
+                btnModalDelete: 'Delete Entry',
+                btnModalShare: 'Share Reflection',
+                btnModalClose: 'Close',
+                authModalTitle: 'Account & Cloud Sync',
+                authModalSub: 'Sync your diary across phone & desktop',
+                authUidLabel: 'Account ID:',
+                authSyncInfoText: 'All your diary entries and saved verses are synced privately to the cloud. Sign in with the same email on any device.',
+                btnSignOut: 'Sign Out',
+                guestModeTitle: 'Quick Guest Session Active',
+                guestModeDesc: 'Register a free account with email to preserve your entries and access them across devices.',
+                tabRegister: 'Create Account',
+                tabLogin: 'Sign In',
+                labelAuthName: 'Display Name',
+                placeholderAuthName: 'Example: Aisyah / Ahmad',
+                labelAuthEmail: 'Email Address',
+                labelAuthPassword: 'Password',
+                placeholderAuthPassword: 'Minimum 6 characters',
+                btnSubmitRegister: 'Register & Sync Data',
+                btnSubmitLogin: 'Sign In to Account',
+                footerText: 'Jurnal Qalbu • Daily Islamic Journaling & Quranic Reflection'
+            }
+        };
+
+        // 2. EXPANDED EMOTIONS LIST (12 EMOTIONS)
+        const MOODS = [
+            { id: 'Tenang', emoji: '🌿', ms: 'Tenang', en: 'Peaceful', descMs: 'Ayat untuk jiwa yang Tenang', descEn: 'Verse for a Peaceful soul' },
+            { id: 'Bersyukur', emoji: '🤲', ms: 'Bersyukur', en: 'Grateful', descMs: 'Ayat untuk hati yang Bersyukur', descEn: 'Verse for a Grateful heart' },
+            { id: 'Resah', emoji: '🍃', ms: 'Resah', en: 'Restless', descMs: 'Ayat penenang saat jiwa Resah', descEn: 'Calming verse when feeling Restless' },
+            { id: 'Stres', emoji: '⚡', ms: 'Stres', en: 'Stressed', descMs: 'Ayat kelapangan saat Stres & tertekan', descEn: 'Verse of ease when Stressed' },
+            { id: 'Sedih', emoji: '🌧️', ms: 'Sedih', en: 'Sad', descMs: 'Ayat pujukan saat Sedih', descEn: 'Comforting verse in Sadness' },
+            { id: 'Cemas', emoji: '🌊', ms: 'Cemas', en: 'Anxious', descMs: 'Ayat ketenangan saat Cemas', descEn: 'Reassuring verse when Anxious' },
+            { id: 'Keliru', emoji: '🧭', ms: 'Keliru', en: 'Confused', descMs: 'Ayat petunjuk saat hati Keliru', descEn: 'Guiding verse when Confused' },
+            { id: 'Marah', emoji: '🔥', ms: 'Marah', en: 'Angry', descMs: 'Ayat meredakan amarah & sabar', descEn: 'Verse to cool Anger with patience' },
+            { id: 'Penat', emoji: '🕯️', ms: 'Penat', en: 'Exhausted', descMs: 'Ayat kekuatan saat Penat berjuang', descEn: 'Verse of strength when Exhausted' },
+            { id: 'Rindu', emoji: '🌙', ms: 'Rindu', en: 'Longing', descMs: 'Ayat kedekatan saat hati Rindu', descEn: 'Verse of closeness in Longing' },
+            { id: 'Kecewa', emoji: '🥀', ms: 'Kecewa', en: 'Disappointed', descMs: 'Ayat pengubat hati yang Kecewa', descEn: 'Healing verse when Disappointed' },
+            { id: 'Berharap', emoji: '🌅', ms: 'Berharap', en: 'Hopeful', descMs: 'Ayat penguat doa & harapan', descEn: 'Verse uplifting Hope & prayer' }
+        ];
+
+        // 3. CURATED QURANIC VERSES (BILINGUAL MS & EN)
+        const QURAN_QUOTES = [
+            {
+                id: 1,
+                mood: 'Tenang',
+                catKey: 'calm',
+                catMs: 'Ketenangan Hati',
+                catEn: 'Inner Peace',
+                arabic: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
+                ms: 'Ketahuilah dengan mengingati Allah itu, tenang tenteramlah hati manusia.',
+                en: 'Unquestionably, by the remembrance of Allah hearts are assured.',
+                surah: "Surah Ar-Ra'd : 28"
+            },
+            {
+                id: 2,
+                mood: 'Tenang',
+                catKey: 'calm',
+                catMs: 'Ketenangan Hati',
+                catEn: 'Inner Peace',
+                arabic: 'هُوَ الَّذِي أَنزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ لِيَزْدَادُوا إِيمَانًا مَّعَ إِيمَانِهِمْ',
+                ms: 'Dialah yang telah menurunkan ketenangan ke dalam hati orang-orang yang beriman supaya keimanan mereka bertambah di samping keimanan mereka yang telah ada.',
+                en: 'It is He who sent down tranquility into the hearts of the believers that they would increase in faith along with their current faith.',
+                surah: 'Surah Al-Fath : 4'
+            },
+            {
+                id: 3,
+                mood: 'Bersyukur',
+                catKey: 'gratitude',
+                catMs: 'Syukur',
+                catEn: 'Gratitude',
+                arabic: 'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ',
+                ms: 'Demi sesungguhnya! Jika kamu bersyukur nescaya Aku akan tambahi nikmat-Ku kepada kamu.',
+                en: 'If you are grateful, I will surely increase you [in favor].',
+                surah: 'Surah Ibrahim : 7'
+            },
+            {
+                id: 4,
+                mood: 'Bersyukur',
+                catKey: 'gratitude',
+                catMs: 'Syukur',
+                catEn: 'Gratitude',
+                arabic: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',
+                ms: 'Oleh itu ingatlah kamu kepada-Ku, supaya Aku membalas kamu dengan kebaikan; dan bersyukurlah kamu kepada-Ku dan janganlah kamu kufur.',
+                en: 'So remember Me; I will remember you. And be grateful to Me and do not deny Me.',
+                surah: 'Surah Al-Baqarah : 152'
+            },
+            {
+                id: 5,
+                mood: 'Sedih',
+                catKey: 'patience',
+                catMs: 'Sabar & Ujian',
+                catEn: 'Patience & Trials',
+                arabic: 'لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا',
+                ms: 'Janganlah engkau berdukacita, sesungguhnya Allah bersama kita.',
+                en: 'Do not grieve; indeed Allah is with us.',
+                surah: 'Surah At-Taubah : 40'
+            },
+            {
+                id: 6,
+                mood: 'Kecewa',
+                catKey: 'hope',
+                catMs: 'Taubat & Harapan',
+                catEn: 'Hope & Mercy',
+                arabic: 'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ',
+                ms: 'Dan sesungguhnya Tuhanmu akan memberikanmu (kejayaan dan kebahagiaan) sehingga engkau redha dan berpuas hati.',
+                en: 'And your Lord is going to give you, and you will be satisfied.',
+                surah: 'Surah Ad-Dhuha : 5'
+            },
+            {
+                id: 7,
+                mood: 'Cemas',
+                catKey: 'rizq',
+                catMs: 'Rezeki & Tawakal',
+                catEn: 'Provision & Trust',
+                arabic: 'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',
+                ms: 'Dan (ingatlah), sesiapa berserah diri bulat-bulat kepada Allah, maka Allah cukuplah baginya (untuk menolong dan menyelamatkannya).',
+                en: 'And whoever relies upon Allah - then He is sufficient for him.',
+                surah: 'Surah At-Talaq : 3'
+            },
+            {
+                id: 8,
+                mood: 'Resah',
+                catKey: 'calm',
+                catMs: 'Ketenangan Hati',
+                catEn: 'Inner Peace',
+                arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+                ms: 'Cukuplah Allah untuk (menolong) kami, dan Ia sebaik-baik pengurus (yang terserah kepada-Nya segala urusan kami).',
+                en: 'Sufficient for us is Allah, and [He is] the best Disposer of affairs.',
+                surah: "Surah Ali 'Imran : 173"
+            },
+            {
+                id: 9,
+                mood: 'Stres',
+                catKey: 'patience',
+                catMs: 'Sabar & Ujian',
+                catEn: 'Patience & Trials',
+                arabic: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',
+                ms: 'Allah tidak memberati seseorang melainkan apa yang terdaya olehnya.',
+                en: 'Allah does not charge a soul except [with that within] its capacity.',
+                surah: 'Surah Al-Baqarah : 286'
+            },
+            {
+                id: 10,
+                mood: 'Penat',
+                catKey: 'patience',
+                catMs: 'Sabar & Ujian',
+                catEn: 'Patience & Trials',
+                arabic: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+                ms: 'Sesungguhnya tiap-tiap kesukaran disertai kemudahan. Bahawa sesungguhnya tiap-tiap kesukaran disertai kemudahan.',
+                en: 'For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.',
+                surah: 'Surah Ash-Sharh : 5-6'
+            },
+            {
+                id: 11,
+                mood: 'Keliru',
+                catKey: 'hope',
+                catMs: 'Taubat & Harapan',
+                catEn: 'Hope & Mercy',
+                arabic: 'رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا',
+                ms: 'Wahai Tuhan kami! Kurniakanlah kami rahmat dari sisi-Mu, dan berilah kemudahan-kemudahan serta pimpinan kepada kami untuk keselamatan agama kami.',
+                en: 'Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance.',
+                surah: 'Surah Al-Kahfi : 10'
+            },
+            {
+                id: 12,
+                mood: 'Marah',
+                catKey: 'patience',
+                catMs: 'Sabar & Ujian',
+                catEn: 'Patience & Trials',
+                arabic: 'وَالْكَاظِمِينَ الْغَيْظَ وَالْعَافِينَ عَنِ النَّاسِ ۗ وَاللَّهُ يُحِبُّ الْمُحْسِنِينَ',
+                ms: 'Dan orang-orang yang menahan kemarahannya, dan orang-orang yang memaafkan kesalahan orang. Dan (ingatlah), Allah mengasihi orang-orang yang berbuat perkara-perkara yang baik.',
+                en: 'And those who restrain anger and who pardon the people - and Allah loves the doers of good.',
+                surah: "Surah Ali 'Imran : 134"
+            },
+            {
+                id: 13,
+                mood: 'Rindu',
+                catKey: 'calm',
+                catMs: 'Ketenangan Hati',
+                catEn: 'Inner Peace',
+                arabic: 'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',
+                ms: 'Dan apabila hamba-hamba-Ku bertanya kepadamu mengenai Aku maka (beritahu kepada mereka): sesungguhnya Aku (Allah) sentiasa hampir (kepada mereka); Aku perkenankan permohonan orang yang berdoa apabila ia berdoa kepada-Ku.',
+                en: 'And when My servants ask you concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.',
+                surah: 'Surah Al-Baqarah : 186'
+            },
+            {
+                id: 14,
+                mood: 'Berharap',
+                catKey: 'hope',
+                catMs: 'Taubat & Harapan',
+                catEn: 'Hope & Mercy',
+                arabic: 'قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ',
+                ms: 'Katakanlah: "Wahai hamba-hamba-Ku yang telah melampaui batas terhadap diri mereka sendiri, janganlah kamu berputus asa dari rahmat Allah."',
+                en: 'Say, "O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah."',
+                surah: 'Surah Az-Zumar : 53'
+            },
+            {
+                id: 15,
+                mood: 'Resah',
+                catKey: 'rizq',
+                catMs: 'Rezeki & Tawakal',
+                catEn: 'Provision & Trust',
+                arabic: 'وَمَا مِن دَابَّةٍ فِي الْأَرْضِ إِلَّا عَلَى اللَّهِ رِزْقُهَا',
+                ms: 'Dan tiadalah sesuatu pun dari makhluk-makhluk yang bergerak di bumi melainkan Allah jualah yang menanggung rezekinya.',
+                en: 'And there is no creature on earth but that upon Allah is its provision.',
+                surah: 'Surah Hud : 6'
+            }
+        ];
+
+        const REFLECTION_PROMPTS = [
+            {
+                ms: 'Apa nikmat kecil atau besar daripada Allah yang paling aku syukuri hari ini?',
+                en: 'What small or big blessing from Allah am I most grateful for today?'
+            },
+            {
+                ms: 'Apakah ujian hari ini yang mengajar aku erti sabar dan tawakal?',
+                en: 'What test today taught me the meaning of patience and trust in Allah?'
+            },
+            {
+                ms: 'Perasaan resah atau stres apa yang ingin aku serahkan sepenuhnya kepada Allah malam ini?',
+                en: 'What anxiety or stress do I want to surrender completely to Allah tonight?'
+            },
+            {
+                ms: 'Jika aku boleh berdoa satu perkara paling ikhlas malam ini, apakah ia?',
+                en: 'If I could make one most sincere dua tonight, what would it be?'
+            },
+            {
+                ms: 'Kebaikan apa yang sempat aku lakukan hari ini walaupun sekecil senyuman?',
+                en: 'What act of kindness did I manage to do today, even as small as a smile?'
+            }
+        ];
+
+        // 4. FIREBASE INITIALIZATION
+        // Konfigurasi Firebase Projek: diary-59ee9
+        const MY_OWN_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDi-RuWLl8hgyNVLMpYi2S0ja7qUBIXdOQ",
+            authDomain: "diary-59ee9.firebaseapp.com",
+            projectId: "diary-59ee9",
+            storageBucket: "diary-59ee9.firebasestorage.app",
+            messagingSenderId: "720407703073",
+            appId: "1:720407703073:web:46255346f94f5e6282bd60",
+            measurementId: "G-BHZX6GZ6VJ"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'diary-59ee9';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : MY_OWN_FIREBASE_CONFIG;
+        
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let unsubscribeDiaries = null;
+        let unsubscribeBookmarks = null;
+
+        if (firebaseConfig) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        }
+
+        // 5. STATE MANAGEMENT (LANGUAGE, THEME, MOODS, DATA)
+        let currentLang = 'ms'; // 'ms' or 'en'
+        let isDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        let currentMood = 'Tenang';
+        let currentQuote = QURAN_QUOTES[0];
+        let promptIndex = 0;
+        let archiveFilterMood = 'Semua';
+        let quoteCategoryFilter = 'all';
+        let bookmarkedQuotes = [];
+        let diaries = [];
+        let authMode = 'register';
+
+        // 6. INITIALIZATION & AUTH FLOW
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupPWAManifestAndWorker();
+            applyThemeClass();
+            applyLanguageUI();
+            setupDates();
+            renderMoodSelector();
+            updateEditorVerse(currentMood);
+            renderArchiveFilters();
+            renderDiaryList();
+            renderQuoteCategories();
+            renderQuotesList();
+            lucide.createIcons();
+
+            if (!auth) {
+                updateSyncIndicator(false, UI_STRINGS[currentLang].syncOffline);
+                return;
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                updateAccountUI(user);
+                if (user) {
+                    subscribeUserFirestoreData(user.uid);
+                } else {
+                    if (unsubscribeDiaries) unsubscribeDiaries();
+                    if (unsubscribeBookmarks) unsubscribeBookmarks();
+                    diaries = [];
+                    bookmarkedQuotes = [];
+                    updateDiaryBadge();
+                    renderDiaryList();
+                    renderQuotesList();
+                }
+            });
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error('Auth initialization error:', error);
+                updateSyncIndicator(false, UI_STRINGS[currentLang].syncOffline);
+            }
+        });
+
+        // 7. THEME & LANGUAGE TOGGLES
+        window.toggleTheme = function () {
+            isDarkMode = !isDarkMode;
+            applyThemeClass();
+            showToast(isDarkMode
+                ? (currentLang === 'ms' ? 'Mod Gelap diaktifkan' : 'Dark Mode enabled')
+                : (currentLang === 'ms' ? 'Mod Cerah diaktifkan' : 'Light Mode enabled')
+            );
+        };
+
+        function applyThemeClass() {
+            const htmlEl = document.documentElement;
+            const sunIcon = document.getElementById('themeIconSun');
+            const moonIcon = document.getElementById('themeIconMoon');
+
+            if (isDarkMode) {
+                htmlEl.classList.add('dark');
+                if (sunIcon) sunIcon.classList.remove('hidden');
+                if (moonIcon) moonIcon.classList.add('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                if (sunIcon) sunIcon.classList.add('hidden');
+                if (moonIcon) moonIcon.classList.remove('hidden');
+            }
+        }
+
+        window.toggleLanguage = function () {
+            currentLang = currentLang === 'ms' ? 'en' : 'ms';
+            document.documentElement.lang = currentLang;
+            applyLanguageUI();
+            setupDates();
+            renderMoodSelector();
+            applyQuoteToEditor(currentQuote, currentMood);
+            renderArchiveFilters();
+            renderDiaryList();
+            renderQuoteCategories();
+            renderQuotesList();
+            updateAccountUI(currentUser);
+            lucide.createIcons();
+
+            showToast(currentLang === 'ms' ? 'Bahasa ditukar ke Bahasa Melayu' : 'Language switched to English');
+        };
+
+        function applyLanguageUI() {
+            const t = UI_STRINGS[currentLang];
+            document.getElementById('langBadgeText').textContent = currentLang.toUpperCase();
+            document.getElementById('brandSubtitle').textContent = t.brandSubtitle;
+            document.getElementById('navTextTulis').textContent = t.navTulis;
+            document.getElementById('navTextPilih').textContent = t.navPilih;
+            document.getElementById('navTextQuotes').textContent = t.navQuotes;
+
+            document.getElementById('greetingSub').textContent = t.greetingSub;
+            document.getElementById('greetingMain').textContent = t.greetingMain;
+            document.getElementById('moodSectionLabel').textContent = t.moodSectionLabel;
+            document.getElementById('btnOtherVerse').textContent = t.btnOtherVerse;
+            document.getElementById('btnShareEditorVerse').textContent = t.btnShareVerse;
+
+            document.getElementById('promptHeaderLabel').textContent = t.promptHeaderLabel;
+            document.getElementById('reflectionPromptText').textContent = REFLECTION_PROMPTS[promptIndex][currentLang];
+            document.getElementById('btnNextPrompt').textContent = t.btnNextPrompt;
+
+            document.getElementById('labelDiaryTitle').textContent = t.labelDiaryTitle;
+            document.getElementById('diaryTitle').placeholder = t.placeholderDiaryTitle;
+            document.getElementById('labelDiaryContent').textContent = t.labelDiaryContent;
+            document.getElementById('diaryContent').placeholder = t.placeholderDiaryContent;
+            document.getElementById('btnClearEditor').textContent = t.btnClearEditor;
+            document.getElementById('btnSaveDiary').textContent = t.btnSaveDiary;
+
+            document.getElementById('archiveSub').textContent = t.archiveSub;
+            document.getElementById('archiveTitle').textContent = t.archiveTitle;
+            document.getElementById('archiveDesc').textContent = t.archiveDesc;
+            document.getElementById('diarySearchInput').placeholder = t.placeholderSearch;
+            document.getElementById('emptyDiaryTitle').textContent = t.emptyDiaryTitle;
+            document.getElementById('emptyDiaryDesc').textContent = t.emptyDiaryDesc;
+            document.getElementById('emptyDiaryBtn').textContent = t.emptyDiaryBtn;
+
+            document.getElementById('quotesSub').textContent = t.quotesSub;
+            document.getElementById('quotesTitle').textContent = t.quotesTitle;
+            document.getElementById('quotesDesc').textContent = t.quotesDesc;
+
+            document.getElementById('btnModalDelete').textContent = t.btnModalDelete;
+            document.getElementById('btnModalShare').textContent = t.btnModalShare;
+            document.getElementById('btnModalClose').textContent = t.btnModalClose;
+
+            document.getElementById('authModalTitle').textContent = t.authModalTitle;
+            document.getElementById('authModalSub').textContent = t.authModalSub;
+            document.getElementById('authUidLabel').textContent = t.authUidLabel;
+            document.getElementById('authSyncInfoText').textContent = t.authSyncInfoText;
+            document.getElementById('btnSignOut').textContent = t.btnSignOut;
+            document.getElementById('guestModeTitle').textContent = t.guestModeTitle;
+            document.getElementById('guestModeDesc').textContent = t.guestModeDesc;
+            document.getElementById('authModeRegisterBtn').textContent = t.tabRegister;
+            document.getElementById('authModeLoginBtn').textContent = t.tabLogin;
+            document.getElementById('labelAuthName').textContent = t.labelAuthName;
+            document.getElementById('authNameInput').placeholder = t.placeholderAuthName;
+            document.getElementById('labelAuthEmail').textContent = t.labelAuthEmail;
+            document.getElementById('labelAuthPassword').textContent = t.labelAuthPassword;
+            document.getElementById('authPasswordInput').placeholder = t.placeholderAuthPassword;
+            document.getElementById('authSubmitBtn').textContent = authMode === 'register' ? t.btnSubmitRegister : t.btnSubmitLogin;
+
+            document.getElementById('footerText').textContent = t.footerText;
+        }
+
+        function subscribeUserFirestoreData(userId) {
+            if (!db || !userId) return;
+
+            if (unsubscribeDiaries) unsubscribeDiaries();
+            if (unsubscribeBookmarks) unsubscribeBookmarks();
+
+            updateSyncIndicator(true, UI_STRINGS[currentLang].syncOnline);
+
+            const diariesRef = collection(db, 'artifacts', appId, 'users', userId, 'diaries');
+            unsubscribeDiaries = onSnapshot(
+                diariesRef,
+                (snapshot) => {
+                    const loaded = [];
+                    snapshot.forEach((docSnap) => {
+                        loaded.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    diaries = loaded;
+                    updateDiaryBadge();
+                    renderDiaryList();
+                },
+                (error) => {
+                    console.error('Firestore diaries snapshot error:', error);
+                }
+            );
+
+            const bookmarksRef = collection(db, 'artifacts', appId, 'users', userId, 'bookmarks');
+            unsubscribeBookmarks = onSnapshot(
+                bookmarksRef,
+                (snapshot) => {
+                    const ids = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && typeof data.quoteId === 'number') {
+                            ids.push(data.quoteId);
+                        }
+                    });
+                    bookmarkedQuotes = ids;
+                    renderQuotesList();
+                },
+                (error) => {
+                    console.error('Firestore bookmarks snapshot error:', error);
+                }
+            );
+        }
+
+        function updateSyncIndicator(isOnline, labelText) {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncLabel');
+            if (!dot || !label) return;
+            dot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-400'}`;
+            label.textContent = labelText;
+        }
+
+        function updateAccountUI(user) {
+            const btnText = document.getElementById('accountBtnText');
+            const loggedInView = document.getElementById('authLoggedInView');
+            const guestView = document.getElementById('authGuestView');
+
+            if (user && !user.isAnonymous) {
+                const name = user.displayName || (user.email ? user.email.split('@')[0] : 'Akaun');
+                btnText.textContent = name;
+                document.getElementById('userDisplayName').textContent = name;
+                document.getElementById('userDisplayEmail').textContent = user.email || '';
+                document.getElementById('userDisplayUid').textContent = user.uid;
+                
+                loggedInView.classList.remove('hidden');
+                guestView.classList.add('hidden');
+            } else {
+                btnText.textContent = UI_STRINGS[currentLang].accountGuest;
+                loggedInView.classList.add('hidden');
+                guestView.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // 8. ACCOUNT MODAL & AUTH HANDLERS
+        window.openAuthModal = function () {
+            document.getElementById('authErrorMsg').classList.add('hidden');
+            const modal = document.getElementById('authModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeAuthModal = function () {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.setAuthMode = function (mode) {
+            authMode = mode;
+            const t = UI_STRINGS[currentLang];
+            const regBtn = document.getElementById('authModeRegisterBtn');
+            const logBtn = document.getElementById('authModeLoginBtn');
+            const nameField = document.getElementById('authNameField');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            document.getElementById('authErrorMsg').classList.add('hidden');
+
+            if (mode === 'register') {
+                regBtn.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sage-800 dark:text-white shadow-xs transition';
+                logBtn.className = 'py-1.5 rounded-lg text-xs font-medium text-sage-600 dark:text-slate-400 hover:text-sage-800 dark:hover:text-white transition';
+                nameField.classList.remove('hidden');
+                submitBtn.textContent = t.btnSubmitRegister;
+            } else {
+                logBtn.className = 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sage-800 dark:text-white shadow-xs transition';
+                regBtn.className = 'py-1.5 rounded-lg text-xs font-medium text-sage-600 dark:text-slate-400 hover:text-sage-800 dark:hover:text-white transition';
+                nameField.classList.add('hidden');
+                submitBtn.textContent = t.btnSubmitLogin;
+            }
+        };
+
+        window.handleAuthSubmit = async function (event) {
+            event.preventDefault();
+            if (!auth) return;
+
+            const email = document.getElementById('authEmailInput').value.trim();
+            const password = document.getElementById('authPasswordInput').value;
+            const displayName = document.getElementById('authNameInput').value.trim();
+            const errorBox = document.getElementById('authErrorMsg');
+            const submitBtn = document.getElementById('authSubmitBtn');
+
+            errorBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = currentLang === 'ms' ? 'Sila tunggu...' : 'Please wait...';
+
+            try {
+                if (authMode === 'register') {
+                    if (auth.currentUser && auth.currentUser.isAnonymous) {
+                        const credential = EmailAuthProvider.credential(email, password);
+                        const linked = await linkWithCredential(auth.currentUser, credential);
+                        if (displayName) {
+                            await updateProfile(linked.user, { displayName });
+                        }
+                        updateAccountUI(linked.user);
+                    } else {
+                        const created = await createUserWithEmailAndPassword(auth, email, password);
+                        if (displayName) {
+                            await updateProfile(created.user, { displayName });
+                        }
+                        updateAccountUI(created.user);
+                    }
+                    showToast(currentLang === 'ms' ? 'Akaun berjaya didaftarkan!' : 'Account successfully registered!');
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast(currentLang === 'ms' ? 'Selamat kembali!' : 'Welcome back!');
+                }
+
+                document.getElementById('authForm').reset();
+                closeAuthModal();
+            } catch (err) {
+                console.error('Auth error:', err);
+                errorBox.textContent = mapFirebaseAuthError(err.code);
+                errorBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        };
+
+        window.handleSignOut = async function () {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                await signInAnonymously(auth);
+                closeAuthModal();
+                showToast(currentLang === 'ms' ? 'Anda telah log keluar.' : 'Signed out.');
+            } catch (err) {
+                console.error('Sign out error:', err);
+            }
+        };
+
+        function mapFirebaseAuthError(code) {
+            const isMs = currentLang === 'ms';
+            switch (code) {
+                case 'auth/email-already-in-use':
+                case 'auth/credential-already-in-use':
+                    return isMs ? 'Emel ini sudah didaftarkan. Sila pilih tab Log Masuk.' : 'Email already registered. Please switch to Sign In.';
+                case 'auth/invalid-email':
+                    return isMs ? 'Format alamat emel tidak sah.' : 'Invalid email address format.';
+                case 'auth/weak-password':
+                    return isMs ? 'Kata laluan terlalu lemah (minimum 6 aksara).' : 'Password is too weak (minimum 6 characters).';
+                case 'auth/user-not-found':
+                case 'auth/wrong-password':
+                case 'auth/invalid-credential':
+                    return isMs ? 'Emel atau kata laluan tidak tepat.' : 'Incorrect email or password.';
+                default:
+                    return isMs ? 'Berlaku ralat semasa memproses akaun.' : 'An error occurred while processing your account.';
+            }
+        }
+
+        function updateDiaryBadge() {
+            document.getElementById('diaryCountBadge').textContent = diaries.length;
+        }
+
+        function setupDates() {
+            const now = new Date();
+            const locale = currentLang === 'ms' ? 'ms-MY' : 'en-US';
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('gregorianDate').textContent = now.toLocaleDateString(locale, options);
+
+            try {
+                const hijriFormatted = new Intl.DateTimeFormat(`${locale}-u-ca-islamic`, {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                }).format(now);
+                document.getElementById('hijriDate').textContent = hijriFormatted;
+            } catch (e) {
+                document.getElementById('hijriDate').textContent = '1 Rejab 1448H';
+            }
+        }
+
+        // 9. TAB NAVIGATION
+        window.switchTab = function (tabName) {
+            const tabs = ['tulis', 'pilih', 'quotes'];
+            
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                
+                if (t === tabName) {
+                    btn.className = 'flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white dark:bg-slate-900 text-sage-800 dark:text-white shadow-sm';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-sage-600 dark:text-slate-400 hover:text-sage-800 dark:hover:text-white transition-all duration-200';
+                    view.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'pilih') renderDiaryList();
+            if (tabName === 'quotes') renderQuotesList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // 10. TULIS DIARY & EXPANDED MOODS LOGIC
+        function renderMoodSelector() {
+            const container = document.getElementById('moodSelector');
+            const selectedMeta = MOODS.find(m => m.id === currentMood) || MOODS[0];
+            document.getElementById('selectedMoodIndicator').textContent = `${selectedMeta.emoji} ${selectedMeta[currentLang]}`;
+
+            container.innerHTML = MOODS.map(m => {
+                const isSelected = m.id === currentMood;
+                return `
+                    <button type="button" onclick="selectMood('${m.id}')"
+                        class="flex items-center justify-center sm:justify-start gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all duration-150 ${
+                            isSelected 
+                            ? 'bg-sage-700 dark:bg-sage-600 text-white border-sage-700 dark:border-sage-500 shadow-xs' 
+                            : 'bg-cream-50 dark:bg-slate-800 text-sage-700 dark:text-slate-200 border-cream-200 dark:border-slate-700 hover:border-sage-400 dark:hover:border-slate-500 hover:bg-sage-50/50 dark:hover:bg-slate-700/60'
+                        }">
+                        <span class="text-base leading-none">${m.emoji}</span>
+                        <span class="truncate">${m[currentLang]}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectMood = function (moodId) {
+            currentMood = moodId;
+            renderMoodSelector();
+            updateEditorVerse(moodId);
+        };
+
+        function updateEditorVerse(moodId) {
+            const matchingQuotes = QURAN_QUOTES.filter(q => q.mood === moodId);
+            if (matchingQuotes.length > 0) {
+                currentQuote = matchingQuotes[0];
+                applyQuoteToEditor(currentQuote, moodId);
+            }
+        }
+
+        window.refreshMoodVerse = function () {
+            const matchingQuotes = QURAN_QUOTES.filter(q => q.mood === currentMood);
+            if (matchingQuotes.length > 1) {
+                const otherQuotes = matchingQuotes.filter(q => q.id !== currentQuote.id);
+                currentQuote = otherQuotes[Math.floor(Math.random() * otherQuotes.length)];
+            } else {
+                const otherAny = QURAN_QUOTES.filter(q => q.id !== currentQuote.id);
+                currentQuote = otherAny[Math.floor(Math.random() * otherAny.length)];
+            }
+            applyQuoteToEditor(currentQuote, currentMood);
+        };
+
+        function applyQuoteToEditor(quoteObj, moodId) {
+            const moodMeta = MOODS.find(m => m.id === moodId) || MOODS[0];
+            const descText = currentLang === 'ms' ? moodMeta.descMs : moodMeta.descEn;
+            const transText = quoteObj[currentLang] || quoteObj.ms;
+
+            document.getElementById('quoteMoodTag').innerHTML = `
+                <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+                <span>${descText}</span>
+            `;
+            document.getElementById('editorArabicText').textContent = quoteObj.arabic;
+            document.getElementById('editorTranslationText').textContent = `"${transText}"`;
+            document.getElementById('editorSurahRef').textContent = quoteObj.surah;
+            lucide.createIcons();
+        }
+
+        window.nextPrompt = function () {
+            promptIndex = (promptIndex + 1) % REFLECTION_PROMPTS.length;
+            document.getElementById('reflectionPromptText').textContent = REFLECTION_PROMPTS[promptIndex][currentLang];
+        };
+
+        window.clearEditor = function () {
+            document.getElementById('diaryTitle').value = '';
+            document.getElementById('diaryContent').value = '';
+        };
+
+        window.saveDiaryEntry = async function (event) {
+            event.preventDefault();
+            if (!currentUser || !db) {
+                showToast(currentLang === 'ms' ? 'Sila tunggu sambungan pelayan selesai...' : 'Please wait for connection...');
+                return;
+            }
+            
+            const title = document.getElementById('diaryTitle').value.trim();
+            const content = document.getElementById('diaryContent').value.trim();
+            if (!title || !content) return;
+
+            const newEntry = {
+                createdAt: Date.now(),
+                dateGregorian: document.getElementById('gregorianDate').textContent,
+                dateHijri: document.getElementById('hijriDate').textContent,
+                mood: currentMood,
+                title: title,
+                content: content,
+                quote: { ...currentQuote }
+            };
+
+            try {
+                const diariesRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'diaries');
+                await addDoc(diariesRef, newEntry);
+                clearEditor();
+                showToast(currentLang === 'ms' ? 'Alhamdulillah, catatan diari disimpan.' : 'Alhamdulillah, diary entry saved.');
+                
+                setTimeout(() => {
+                    switchTab('pilih');
+                }, 600);
+            } catch (err) {
+                console.error('Error saving diary:', err);
+                showToast(currentLang === 'ms' ? 'Gagal menyimpan catatan.' : 'Failed to save entry.');
+            }
+        };
+
+        // 11. PILIH DIARY (ARCHIVE) LOGIC
+        function renderArchiveFilters() {
+            const container = document.getElementById('archiveMoodFilters');
+            const filterItems = ['Semua', ...MOODS.map(m => m.id)];
+            
+            container.innerHTML = filterItems.map(item => {
+                const isActive = archiveFilterMood === item;
+                const moodObj = MOODS.find(m => m.id === item);
+                const label = moodObj ? `${moodObj.emoji} ${moodObj[currentLang]}` : UI_STRINGS[currentLang].filterAll;
+                
+                return `
+                    <button type="button" onclick="setArchiveFilter('${item}')"
+                        class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                            isActive 
+                            ? 'bg-sage-700 dark:bg-sage-600 text-white' 
+                            : 'bg-cream-100 dark:bg-slate-800 text-sage-600 dark:text-slate-300 hover:bg-cream-200 dark:hover:bg-slate-700'
+                        }">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setArchiveFilter = function (mood) {
+            archiveFilterMood = mood;
+            renderArchiveFilters();
+            renderDiaryList();
+        };
+
+        window.renderDiaryList = function () {
+            const container = document.getElementById('diaryListContainer');
+            const emptyState = document.getElementById('diaryEmptyState');
+            const searchQuery = document.getElementById('diarySearchInput').value.toLowerCase().trim();
+
+            const filtered = diaries.filter(entry => {
+                const matchesMood = archiveFilterMood === 'Semua' || entry.mood === archiveFilterMood;
+                const matchesSearch = !searchQuery || 
+                    (entry.title && entry.title.toLowerCase().includes(searchQuery)) ||
+                    (entry.content && entry.content.toLowerCase().includes(searchQuery)) ||
+                    (entry.quote && entry.quote.surah.toLowerCase().includes(searchQuery));
+                return matchesMood && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.innerHTML = filtered.map(entry => {
+                const moodObj = MOODS.find(m => m.id === entry.mood) || MOODS[0];
+                const surahText = entry.quote ? entry.quote.surah : '';
+                return `
+                    <article onclick="openDiaryModal('${entry.id}')"
+                        class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border border-cream-200 dark:border-slate-800 hover:border-sage-400 dark:hover:border-slate-600 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-50 dark:bg-slate-800 text-sage-700 dark:text-gold-400 border border-sage-100 dark:border-slate-700">
+                                    <span>${moodObj.emoji}</span>
+                                    <span>${moodObj[currentLang]}</span>
+                                </span>
+                                <span class="text-[11px] font-medium text-sage-500 dark:text-slate-400">${entry.dateGregorian || ''}</span>
+                            </div>
+
+                            <h3 class="font-bold text-base text-sage-800 dark:text-slate-100 group-hover:text-sage-600 dark:group-hover:text-gold-400 transition line-clamp-1 mb-1.5">
+                                ${escapeHTML(entry.title || '')}
+                            </h3>
+
+                            <p class="text-xs sm:text-sm text-sage-600 dark:text-slate-300 line-clamp-3 leading-relaxed mb-4">
+                                ${escapeHTML(entry.content || '')}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-cream-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                            <span class="inline-flex items-center gap-1 font-semibold text-gold-600 dark:text-gold-400">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                <span>${surahText}</span>
+                            </span>
+                            <span class="text-sage-500 dark:text-slate-400 group-hover:translate-x-0.5 transition-transform font-medium">
+                                ${UI_STRINGS[currentLang].readFull}
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        window.openDiaryModal = function (entryId) {
+            const entry = diaries.find(d => d.id === entryId);
+            if (!entry) return;
+
+            const moodObj = MOODS.find(m => m.id === entry.mood) || MOODS[0];
+            const verseTranslation = entry.quote ? (entry.quote[currentLang] || entry.quote.ms || entry.quote.translation || '') : '';
+            
+            document.getElementById('modalMoodBadge').textContent = `${moodObj.emoji} ${moodObj[currentLang]}`;
+            document.getElementById('modalDateText').textContent = entry.dateGregorian || '';
+            document.getElementById('modalHijriText').textContent = entry.dateHijri || '';
+            document.getElementById('modalArabicText').textContent = entry.quote ? entry.quote.arabic : '';
+            document.getElementById('modalTranslationText').textContent = verseTranslation ? `"${verseTranslation}"` : '';
+            document.getElementById('modalSurahRef').textContent = entry.quote ? entry.quote.surah : '';
+            document.getElementById('modalTitle').textContent = entry.title || '';
+            document.getElementById('modalContent').textContent = entry.content || '';
+
+            document.getElementById('modalDeleteBtn').onclick = () => deleteDiaryEntry(entry.id);
+            document.getElementById('modalShareBtn').onclick = () => shareDiaryReflection(entry);
+
+            const modal = document.getElementById('diaryModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDiaryModal = function () {
+            const modal = document.getElementById('diaryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        async function deleteDiaryEntry(entryId) {
+            if (!currentUser || !db) return;
+            try {
+                const entryRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'diaries', entryId);
+                await deleteDoc(entryRef);
+                closeDiaryModal();
+                showToast(currentLang === 'ms' ? 'Catatan diari telah dipadam.' : 'Diary entry deleted.');
+            } catch (err) {
+                console.error('Delete error:', err);
+            }
+        }
+
+        // 12. QUOTES FROM AL-QURAN LOGIC
+        function renderQuoteCategories() {
+            const categories = [
+                { key: 'all', ms: 'Semua', en: 'All' },
+                { key: 'calm', ms: 'Ketenangan Hati', en: 'Inner Peace' },
+                { key: 'patience', ms: 'Sabar & Ujian', en: 'Patience & Trials' },
+                { key: 'gratitude', ms: 'Syukur', en: 'Gratitude' },
+                { key: 'rizq', ms: 'Rezeki & Tawakal', en: 'Provision & Trust' },
+                { key: 'hope', ms: 'Taubat & Harapan', en: 'Hope & Mercy' },
+                { key: 'saved', ms: 'Simpanan Saya', en: 'Saved Verses' }
+            ];
+            const container = document.getElementById('quoteCategoryFilters');
+
+            container.innerHTML = categories.map(cat => {
+                const isActive = quoteCategoryFilter === cat.key;
+                return `
+                    <button type="button" onclick="setQuoteCategory('${cat.key}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+                            isActive 
+                            ? 'bg-sage-700 dark:bg-sage-600 text-white shadow-xs' 
+                            : 'bg-white dark:bg-slate-900 border border-cream-200 dark:border-slate-800 text-sage-600 dark:text-slate-300 hover:border-sage-400'
+                        }">
+                        ${cat[currentLang]}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setQuoteCategory = function (categoryKey) {
+            quoteCategoryFilter = categoryKey;
+            renderQuoteCategories();
+            renderQuotesList();
+        };
+
+        function renderQuotesList() {
+            const container = document.getElementById('quotesContainer');
+            const t = UI_STRINGS[currentLang];
+            
+            const filtered = QURAN_QUOTES.filter(q => {
+                if (quoteCategoryFilter === 'all') return true;
+                if (quoteCategoryFilter === 'saved') return bookmarkedQuotes.includes(q.id);
+                return q.catKey === quoteCategoryFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-white dark:bg-slate-900 rounded-2xl border border-cream-200 dark:border-slate-800">
+                        <p class="text-sm font-semibold text-sage-700 dark:text-slate-200">${t.emptyQuotesTitle}</p>
+                        <p class="text-xs text-sage-500 dark:text-slate-400 mt-1">${t.emptyQuotesDesc}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(q => {
+                const isBookmarked = bookmarkedQuotes.includes(q.id);
+                const catLabel = currentLang === 'ms' ? q.catMs : q.catEn;
+                const transLabel = q[currentLang] || q.ms;
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-cream-200 dark:border-slate-800 shadow-xs hover:border-sage-300 dark:hover:border-slate-700 transition space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold-100 dark:bg-slate-800 text-gold-600 dark:text-gold-400">
+                                ${catLabel}
+                            </span>
+                            <span class="text-xs font-bold text-sage-700 dark:text-slate-300">${q.surah}</span>
+                        </div>
+
+                        <p class="arabic-text text-2xl sm:text-3xl text-right text-sage-800 dark:text-white py-1">
+                            ${q.arabic}
+                        </p>
+
+                        <p class="text-sm sm:text-base text-sage-600 dark:text-slate-300 italic leading-relaxed">
+                            "${transLabel}"
+                        </p>
+
+                        <div class="pt-3 border-t border-cream-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" onclick="writeDiaryFromQuote(${q.id})"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sage-700 hover:bg-sage-800 dark:bg-sage-600 dark:hover:bg-sage-500 text-white text-xs font-semibold transition">
+                                <i data-lucide="pen-line" class="w-3.5 h-3.5 text-gold-400"></i>
+                                <span>${t.btnWriteFromQuote}</span>
+                            </button>
+
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="shareQuoteById(${q.id})"
+                                    class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-cream-100 dark:bg-slate-800 hover:bg-cream-200 dark:hover:bg-slate-700 text-sage-700 dark:text-slate-200 text-xs font-semibold transition">
+                                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                    <span>${t.btnShareQuote}</span>
+                                </button>
+
+                                <button type="button" onclick="toggleBookmark(${q.id})"
+                                    class="inline-flex items-center gap-1 px-3 py-2 rounded-xl border text-xs font-semibold transition ${
+                                        isBookmarked 
+                                        ? 'bg-gold-100 dark:bg-slate-800 border-gold-400 text-gold-600 dark:text-gold-400' 
+                                        : 'bg-white dark:bg-slate-900 border-cream-200 dark:border-slate-700 text-sage-600 dark:text-slate-300 hover:bg-cream-50 dark:hover:bg-slate-800'
+                                    }">
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isBookmarked ? 'fill-gold-500 text-gold-600 dark:text-gold-400' : ''}"></i>
+                                    <span>${isBookmarked ? t.btnSavedQuote : t.btnSaveQuote}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        window.writeDiaryFromQuote = function (quoteId) {
+            const selected = QURAN_QUOTES.find(q => q.id === quoteId);
+            if (!selected) return;
+
+            currentMood = selected.mood;
+            currentQuote = selected;
+            
+            renderMoodSelector();
+            applyQuoteToEditor(selected, selected.mood);
+            switchTab('tulis');
+            showToast(currentLang === 'ms' ? `Ayat ${selected.surah} dimuatkan.` : `${selected.surah} loaded into editor.`);
+        };
+
+        window.toggleBookmark = async function (quoteId) {
+            if (!currentUser || !db) return;
+            const bookmarkDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'bookmarks', String(quoteId));
+            
+            try {
+                if (bookmarkedQuotes.includes(quoteId)) {
+                    await deleteDoc(bookmarkDocRef);
+                    showToast(currentLang === 'ms' ? 'Dikeluarkan daripada simpanan.' : 'Removed from saved verses.');
+                } else {
+                    await setDoc(bookmarkDocRef, { quoteId: quoteId, savedAt: Date.now() });
+                    showToast(currentLang === 'ms' ? 'Ayat disimpan!' : 'Verse saved!');
+                }
+            } catch (err) {
+                console.error('Bookmark error:', err);
+            }
+        };
+
+        // 13. SHARING UTILITIES
+        window.shareCurrentEditorQuote = function () {
+            if (!currentQuote) return;
+            const trans = currentQuote[currentLang] || currentQuote.ms;
+            const shareText = `${currentQuote.arabic}\n\n"${trans}"\n(${currentQuote.surah}) — Jurnal Qalbu`;
+            shareOrCopyText('Jurnal Qalbu', shareText);
+        };
+
+        window.shareQuoteById = function (quoteId) {
+            const q = QURAN_QUOTES.find(item => item.id === quoteId);
+            if (!q) return;
+            const trans = q[currentLang] || q.ms;
+            const shareText = `${q.arabic}\n\n"${trans}"\n(${q.surah}) — Jurnal Qalbu`;
+            shareOrCopyText('Jurnal Qalbu', shareText);
+        };
+
+        function shareDiaryReflection(entry) {
+            const trans = entry.quote ? (entry.quote[currentLang] || entry.quote.ms || entry.quote.translation) : '';
+            const versePart = entry.quote ? `"${trans}" (${entry.quote.surah})\n\n` : '';
+            const shareText = `✨ ${entry.title}\n${versePart}${entry.content}\n\n— Jurnal Qalbu`;
+            shareOrCopyText(entry.title, shareText);
+        }
+
+        async function shareOrCopyText(title, text) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title, text });
+                    return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+            copyToClipboardFallback(text);
+        }
+
+        function copyToClipboardFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(currentLang === 'ms' ? 'Teks disalin ke papan keratan.' : 'Copied to clipboard.');
+            } catch (err) {
+                showToast(currentLang === 'ms' ? 'Gagal menyalin teks.' : 'Failed to copy.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // 15. AUTO-GENERATE PWA MANIFEST & ICON FOR APK CONVERSION (PWABuilder Ready)
+        function setupPWAManifestAndWorker() {
+            try {
+                const iconUrl = 'https://placehold.co/512x512/2F4F4F/D4B475.png?text=JQ';
+                const appleIconEl = document.getElementById('pwaAppleIcon');
+                if (appleIconEl) appleIconEl.href = iconUrl;
+
+                // Jana manifest.json secara terbina dalam (inline Blob) supaya Chrome mengesan mod skrin penuh (standalone)
+                const manifestData = {
+                    name: 'Jurnal Qalbu',
+                    short_name: 'Jurnal Qalbu',
+                    start_url: window.location.origin + '/',
+                    scope: window.location.origin + '/',
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#FAF8F5',
+                    theme_color: '#2F4F4F',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('dynamicManifestLink');
+                if (manifestLink) {
+                    manifestLink.href = URL.createObjectURL(manifestBlob);
+                }
+            } catch (e) {
+                console.warn('PWA setup skipped:', e);
+            }
+        }
+
+        // 14. UTILITIES
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        document.getElementById('diaryModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDiaryModal();
+        });
+        document.getElementById('authModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAuthModal();
+        });
+    </script>
+</body>
+</html>

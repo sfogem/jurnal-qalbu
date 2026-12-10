@@ -1,0 +1,16 @@
+{
+     "id": "/jurnal-qalbu-app",
+     "name": "Jurnal Qalbu",
+     "short_name": "Jurnal Qalbu",
+     "start_url": "/",
+     "display": "standalone",
+     "background_color": "#FAF8F5",
+     "theme_color": "#2F4F4F",
+     "icons": [
+       {
+         "src": "https://placehold.co/512x512/2F4F4F/D4B475.png?text=JQ",
+         "sizes": "512x512",
+         "type": "image/png"
+       }
+     ]
+   }

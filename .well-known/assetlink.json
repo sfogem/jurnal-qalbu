@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.venerable_duckanoo_b39f37.twa",
+        "sha256_cert_fingerprints": ["23:F7:A9:AB:9B:E2:A1:2E:28:93:56:C3:CE:8F:A7:34:3B:BD:1A:B8:A5:B4:26:16:73:3D:0B:2F:9C:82:77:1D"]
+      }
+    }]
