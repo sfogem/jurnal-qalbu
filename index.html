@@ -456,6 +456,19 @@
                     Semua catatan diari dan ayat kegemaran anda disegerakkan secara automatik dan peribadi di awan. Anda boleh log masuk menggunakan emel yang sama di peranti lain.
                 </p>
 
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="exportBackupJson()"
+                        class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-cream-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-cream-100 dark:hover:bg-slate-700 text-sage-700 dark:text-slate-200 text-xs font-semibold transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-sage-600 dark:text-gold-400"></i>
+                        <span>Eksport Sandaran</span>
+                    </button>
+                    <label class="cursor-pointer flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-cream-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-cream-100 dark:hover:bg-slate-700 text-sage-700 dark:text-slate-200 text-xs font-semibold transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-sage-600 dark:text-gold-400"></i>
+                        <span>Import Sandaran</span>
+                        <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                    </label>
+                </div>
+
                 <button type="button" onclick="handleSignOut()"
                     class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50/70 dark:bg-red-950/40 hover:bg-red-100 text-red-700 dark:text-red-400 text-xs font-semibold transition">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -1581,8 +1594,68 @@
                 openAuthModal();
                 return;
             }
-            showToast(currentLang === 'ms' ? 'Menyegerakkan dengan awan...' : 'Syncing with cloud...');
-            subscribeUserFirestoreData(currentUser.uid);
+            try {
+                const diariesRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'diaries');
+                let uploadedCount = 0;
+                for (const item of diaries) {
+                    if (String(item.id).startsWith('local_')) {
+                        const { id, ...payload } = item;
+                        const docRef = await addDoc(diariesRef, payload);
+                        item.id = docRef.id;
+                        uploadedCount++;
+                    }
+                }
+                persistDiariesToAllLocalKeys(diaries, currentUser);
+                subscribeUserFirestoreData(currentUser.uid);
+                showToast(currentLang === 'ms'
+                    ? `Segerak selesai! (${uploadedCount} catatan dihantar ke awan)`
+                    : `Sync complete! (${uploadedCount} entries uploaded to cloud)`);
+            } catch (err) {
+                console.error('Force sync error:', err);
+                showToast(`Ralat awan: ${err.code || err.message}`);
+            }
+        };
+
+        window.exportBackupJson = function () {
+            try {
+                const dataStr = JSON.stringify(diaries, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `jurnal-qalbu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast(currentLang === 'ms' ? 'Fail sandaran dimuat turun!' : 'Backup file downloaded!');
+            } catch (e) {
+                showToast('Gagal mengeksport sandaran.');
+            }
+        };
+
+        window.importBackupJson = function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('Format tidak sah');
+                    const map = new Map();
+                    [...diaries, ...imported].forEach(item => {
+                        const key = item.createdAt ? String(item.createdAt) : item.id;
+                        map.set(key, item);
+                    });
+                    diaries = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    persistDiariesToAllLocalKeys(diaries, currentUser);
+                    updateDiaryBadge();
+                    renderDiaryList();
+                    showToast(currentLang === 'ms' ? `${imported.length} catatan dipulihkan!` : `${imported.length} entries restored!`);
+                    if (currentUser && db) await window.forceCloudSync();
+                } catch (err) {
+                    showToast('Fail sandaran tidak sah.');
+                }
+            };
+            reader.readAsText(file);
         };
 
         // 11. PILIH DIARY (ARCHIVE) LOGIC
