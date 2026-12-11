@@ -6,9 +6,25 @@
   <title>Jurnal Qalbu — Diari & Tadabbur</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#2F4F4F" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="https://placehold.co/512x512/2F4F4F/D4B475.png?text=JQ" />
+  <!-- Auto-Clear Old Service Worker Caches safely when running over HTTP/HTTPS -->
+  <script>
+    window.addEventListener('load', function () {
+      try {
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+          navigator.serviceWorker.getRegistrations().then(function (registrations) {
+            for (let registration of registrations) {
+              registration.unregister().catch(function () {});
+            }
+          }).catch(function () {});
+        }
+        if ('caches' in window) {
+          caches.keys().then(function (names) {
+            for (let name of names) caches.delete(name).catch(function () {});
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    });
+  </script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -115,7 +131,7 @@
         <!-- Account Button -->
         <button id="accountBtn" onclick="openAccountModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emeraldDeep text-white hover:bg-emeraldLight transition shadow-sm">
           <i data-lucide="user" class="w-3.5 h-3.5 text-goldAccent"></i>
-          <span id="accountBtnLabel">Akaun</span>
+          <span id="accountBtnLabel" data-i18n="accountBtn">Akaun</span>
         </button>
       </div>
     </div>
@@ -149,7 +165,7 @@
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-goldAccent/20 text-goldAccent border border-goldAccent/30 mb-2" data-i18n="dailyReminder">Peringatan Qalbu</span>
             <p class="font-quran text-right text-xl sm:text-2xl text-goldAccent mb-2" dir="rtl">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا</p>
-            <p id="dailyVerseTranslation" class="font-editorial italic text-base sm:text-lg text-stone-100">"Maka sesungguhnya bersama kesulitan itu ada kemudahan." (Al-Insyirah: 5)</p>
+            <p id="dailyVerseTranslation" class="font-editorial italic text-base sm:text-lg text-stone-100" data-i18n="dailyVerse">"Maka sesungguhnya bersama kesulitan itu ada kemudahan." (Al-Insyirah: 5)</p>
           </div>
         </div>
       </div>
@@ -173,27 +189,27 @@
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="moodSelector">
             <button type="button" onclick="selectMood('Bersyukur', '🌿')" data-mood="Bersyukur" class="mood-btn active flex flex-col items-center gap-1 p-2.5 rounded-xl border-2 border-emeraldDeep bg-emeraldDeep/5 dark:bg-emeraldDeep/20 text-xs font-medium transition">
               <span class="text-lg">🌿</span>
-              <span>Bersyukur</span>
+              <span data-i18n="moodGrateful">Bersyukur</span>
             </button>
             <button type="button" onclick="selectMood('Tenang', '🕊️')" data-mood="Tenang" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
               <span class="text-lg">🕊️</span>
-              <span>Tenang</span>
+              <span data-i18n="moodPeaceful">Tenang</span>
             </button>
             <button type="button" onclick="selectMood('Muhasabah', '🌙')" data-mood="Muhasabah" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
               <span class="text-lg">🌙</span>
-              <span>Muhasabah</span>
+              <span data-i18n="moodReflective">Muhasabah</span>
             </button>
             <button type="button" onclick="selectMood('Sedih', '🌧️')" data-mood="Sedih" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
               <span class="text-lg">🌧️</span>
-              <span>Sedih</span>
+              <span data-i18n="moodSad">Sedih</span>
             </button>
             <button type="button" onclick="selectMood('Rindu', '🤲')" data-mood="Rindu" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
               <span class="text-lg">🤲</span>
-              <span>Rindu</span>
+              <span data-i18n="moodLonging">Rindu</span>
             </button>
             <button type="button" onclick="selectMood('Bersemangat', '✨')" data-mood="Bersemangat" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
               <span class="text-lg">✨</span>
-              <span>Semangat</span>
+              <span data-i18n="moodInspired">Semangat</span>
             </button>
           </div>
         </div>
@@ -201,19 +217,19 @@
         <!-- Title Input -->
         <div>
           <label for="diaryTitle" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5" data-i18n="titleLabel">Tajuk Catatan</label>
-          <input type="text" id="diaryTitle" placeholder="Contoh: Nikmat ketenangan selepas Subuh..." class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent" />
+          <input type="text" id="diaryTitle" data-i18n-placeholder="titlePlaceholder" placeholder="Contoh: Nikmat ketenangan selepas Subuh..." class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent" />
         </div>
 
         <!-- Content Input -->
         <div>
           <label for="diaryContent" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5" data-i18n="contentLabel">Luahan & Refleksi</label>
-          <textarea id="diaryContent" rows="6" placeholder="Tuliskan apa yang terbuku di hati, kesyukuran hari ini, atau doa yang ingin dipanjatkan..." class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm leading-relaxed focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent"></textarea>
+          <textarea id="diaryContent" rows="6" data-i18n-placeholder="contentPlaceholder" placeholder="Tuliskan apa yang terbuku di hati, kesyukuran hari ini, atau doa yang ingin dipanjatkan..." class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm leading-relaxed focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent"></textarea>
         </div>
 
         <!-- Gratitude Field -->
         <div>
           <label for="diaryGratitude" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5" data-i18n="gratitudeLabel">Perkara Disyukuri Hari Ini (Alhamdulillah)</label>
-          <input type="text" id="diaryGratitude" placeholder="Contoh: Kesihatan yang baik, keluarga, rezeki hari ini..." class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent" />
+          <input type="text" id="diaryGratitude" data-i18n-placeholder="gratitudePlaceholder" placeholder="Contoh: Kesihatan yang baik, keluarga, rezeki hari ini..." class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent" />
         </div>
 
         <!-- Save Button -->
@@ -228,20 +244,39 @@
 
     <!-- SECTION 2: PILIH DIARY (ARCHIVE) -->
     <section id="section-list" class="hidden animate-fade space-y-4">
-      <div class="bg-white dark:bg-darkCard rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-darkBorder shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="searchDiaryInput" oninput="renderDiaryList()" placeholder="Cari tajuk atau isi diari..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/60 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep" />
+      <div class="bg-white dark:bg-darkCard rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-darkBorder shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-emeraldDeep dark:text-goldAccent" data-i18n="archiveTitle">Arkib & Senarai Diari</h2>
+            <p id="listSyncInfo" class="text-[11px] text-stone-500 dark:text-stone-400">Memaparkan semua catatan yang tersimpan.</p>
+          </div>
+          <button onclick="forceSyncNow()" class="px-3 py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldLight transition flex items-center gap-1.5 shadow-sm shrink-0">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-goldAccent"></i>
+            <span data-i18n="syncNowBtn">Segerak Awan</span>
+          </button>
         </div>
-        <select id="filterMoodSelect" onchange="renderDiaryList()" class="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/60 dark:bg-darkBg text-sm focus:outline-none">
-          <option value="ALL">Semua Mood</option>
-          <option value="Bersyukur">🌿 Bersyukur</option>
-          <option value="Tenang">🕊️ Tenang</option>
-          <option value="Muhasabah">🌙 Muhasabah</option>
-          <option value="Sedih">🌧️ Sedih</option>
-          <option value="Rindu">🤲 Rindu</option>
-          <option value="Bersemangat">✨ Semangat</option>
-        </select>
+
+        <!-- Cloud Diagnostic Box -->
+        <div id="cloudDiagnosticBox" class="p-3 rounded-xl bg-stone-50 dark:bg-darkBg border border-stone-200 dark:border-darkBorder text-xs flex flex-wrap items-center justify-between gap-2">
+          <span id="cloudDiagnosticText" class="text-stone-600 dark:text-stone-300">Status Awan: Memeriksa sambungan...</span>
+          <button onclick="openAccountModal()" class="text-emeraldDeep dark:text-goldAccent font-semibold underline" data-i18n="manageAccountLink">Urus Akaun</button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchDiaryInput" oninput="renderDiaryList()" data-i18n-placeholder="searchPlaceholder" placeholder="Cari tajuk atau isi diari..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/60 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep" />
+          </div>
+          <select id="filterMoodSelect" onchange="renderDiaryList()" class="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/60 dark:bg-darkBg text-sm focus:outline-none">
+            <option value="ALL" data-i18n="allMoods">Semua Mood</option>
+            <option value="Bersyukur">🌿 Bersyukur</option>
+            <option value="Tenang">🕊️ Tenang</option>
+            <option value="Muhasabah">🌙 Muhasabah</option>
+            <option value="Sedih">🌧️ Sedih</option>
+            <option value="Rindu">🤲 Rindu</option>
+            <option value="Bersemangat">✨ Semangat</option>
+          </select>
+        </div>
       </div>
 
       <!-- Diary Cards Container -->
@@ -431,27 +466,16 @@
       updateSyncStatus("error", "Ralat Init");
     }
 
-    // Load Local Backup Immediately on Startup (Prevents Blank Screen on Refresh!)
+    // Load & Save Local Cache strictly per user UID (No mixing guest & user!)
     function getStorageKey(uid = null) {
-      return uid ? `jq_diaries_${uid}` : "jq_diaries_guest";
+      return uid ? `jq_cloud_cache_${uid}` : "jq_guest_diaries";
     }
 
     function loadLocalDiaries(uid = null) {
       try {
-        const userRaw = uid ? localStorage.getItem(getStorageKey(uid)) : null;
-        const guestRaw = localStorage.getItem(getStorageKey(null));
-        const masterRaw = localStorage.getItem("jq_diaries_master");
-
-        const userList = userRaw ? JSON.parse(userRaw) : [];
-        const guestList = guestRaw ? JSON.parse(guestRaw) : [];
-        const masterList = masterRaw ? JSON.parse(masterRaw) : [];
-
-        // Merge without duplicates by id
-        const map = new Map();
-        [...masterList, ...guestList, ...userList].forEach(item => {
-          if (item && item.id) map.set(item.id, item);
-        });
-        return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const raw = localStorage.getItem(getStorageKey(uid));
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
       } catch (e) {
         return [];
       }
@@ -460,22 +484,18 @@
     function saveLocalDiaries(list, uid = null) {
       try {
         const sorted = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        localStorage.setItem("jq_diaries_master", JSON.stringify(sorted));
-        if (uid) {
-          localStorage.setItem(getStorageKey(uid), JSON.stringify(sorted));
-        } else {
-          localStorage.setItem(getStorageKey(null), JSON.stringify(sorted));
-        }
+        localStorage.setItem(getStorageKey(uid), JSON.stringify(sorted));
       } catch (e) {
         console.error("Local save error:", e);
       }
     }
 
-    // Update Sync Status Pill
-    function updateSyncStatus(state, label) {
+    // Update Sync Status Pill & Diagnostic Banner
+    function updateSyncStatus(state, label, detailMsg = "") {
       const pill = document.getElementById("syncStatusPill");
       const dot = document.getElementById("syncDot");
       const text = document.getElementById("syncText");
+      const diagText = document.getElementById("cloudDiagnosticText");
       if (!pill || !dot || !text) return;
 
       text.textContent = label;
@@ -484,12 +504,15 @@
       if (state === "online") {
         pill.className += "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
         dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        if (diagText) diagText.textContent = detailMsg || `☁️ Awan Firebase Aktif (${diaries.length} rekod disegerakkan)`;
       } else if (state === "error") {
         pill.className += "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800";
         dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        if (diagText) diagText.textContent = detailMsg || `⚠️ Ralat Awan: ${label}. Semak Firestore Rules di Firebase Console.`;
       } else {
         pill.className += "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800";
         dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+        if (diagText) diagText.textContent = detailMsg || "📱 Belum log masuk. Sila log masuk Akaun untuk simpan ke Awan.";
       }
     }
 
@@ -501,7 +524,7 @@
       }
       if (!user || !db) return;
 
-      updateSyncStatus("syncing", "Menyegerak...");
+      updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
       const colRef = collection(db, "artifacts", appId, "users", user.uid, "diaries");
 
       unsubscribeSnapshot = onSnapshot(colRef, async (snapshot) => {
@@ -514,34 +537,45 @@
           cloudList.push({ ...data, id: docSnap.id, synced: true });
         });
 
-        // Check local items that haven't been pushed to cloud yet
-        const localCurrent = loadLocalDiaries(user.uid);
-        const unsyncedLocals = localCurrent.filter(item => !cloudIds.has(item.id));
+        // Upload any local-only entries for this account (or guest entries created before login)
+        const userLocal = loadLocalDiaries(user.uid);
+        const guestLocal = loadLocalDiaries(null);
+        const candidates = [...userLocal, ...guestLocal];
+        const unsynced = candidates.filter(item => item && item.id && !cloudIds.has(item.id));
 
-        if (unsyncedLocals.length > 0) {
-          for (const item of unsyncedLocals) {
-            try {
-              const docRef = doc(db, "artifacts", appId, "users", user.uid, "diaries", item.id);
-              await setDoc(docRef, { ...item, synced: true });
-            } catch (uploadErr) {
-              console.warn("Auto-upload pending item failed:", uploadErr.code);
-            }
+        for (const item of unsynced) {
+          try {
+            const docRef = doc(db, "artifacts", appId, "users", user.uid, "diaries", item.id);
+            await setDoc(docRef, { ...item, synced: true });
+            cloudList.push({ ...item, synced: true });
+          } catch (uploadErr) {
+            console.error("Cloud upload failed:", uploadErr);
+            updateSyncStatus("error", uploadErr.code || "permission-denied", `⚠️ Gagal muat naik ke awan (${uploadErr.code}): ${uploadErr.message}`);
+            return;
           }
         }
 
-        // Merge cloud + local
+        // Clear guest entries once migrated so they don't duplicate
+        if (guestLocal.length > 0 && unsynced.length > 0) {
+          localStorage.removeItem(getStorageKey(null));
+        }
+
         const mergedMap = new Map();
-        [...localCurrent, ...cloudList].forEach(item => {
-          mergedMap.set(item.id, item);
+        [...userLocal, ...cloudList].forEach(item => {
+          if (item && item.id) mergedMap.set(item.id, item);
         });
 
         diaries = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         saveLocalDiaries(diaries, user.uid);
         renderDiaryList();
-        updateSyncStatus("online", "Awan Aktif");
+        updateSyncStatus(
+          "online",
+          currentLang === "ms" ? "Awan Aktif" : "Cloud Active",
+          `☁️ Awan Firebase Aktif • ${cloudList.length} rekod di awan (${user.email})`
+        );
       }, (error) => {
         console.error("Firestore snapshot error:", error);
-        updateSyncStatus("error", error.code || "Mod Tempatan");
+        updateSyncStatus("error", error.code || "Ralat Awan", `⚠️ Sekatan Firestore (${error.code}): Pastikan Firestore Database & Rules sudah di-Publish.`);
       });
     }
 
@@ -554,7 +588,7 @@
         const authFormView = document.getElementById("authFormView");
 
         if (user) {
-          const shortName = user.email ? user.email.split("@")[0] : "Pengguna";
+          const shortName = user.email ? user.email.split("@")[0] : (currentLang === "ms" ? "Pengguna" : "User");
           accountBtnLabel.textContent = shortName;
           document.getElementById("profileEmail").textContent = user.email || "Akaun Aktif";
           document.getElementById("profileUid").textContent = user.uid;
@@ -562,63 +596,176 @@
           loggedInView.classList.remove("hidden");
           authFormView.classList.add("hidden");
 
-          // Immediately display local cached diaries for this user before cloud finishes
+          // Immediately display cached diaries for THIS user while Firestore connects
           diaries = loadLocalDiaries(user.uid);
           renderDiaryList();
           subscribeUserFirestore(user);
         } else {
-          accountBtnLabel.textContent = "Akaun";
+          accountBtnLabel.textContent = currentLang === "ms" ? "Akaun" : "Account";
           loggedInView.classList.add("hidden");
           authFormView.classList.remove("hidden");
 
-          // Keep guest/master diaries visible locally
           diaries = loadLocalDiaries(null);
           renderDiaryList();
-          updateSyncStatus("syncing", "Belum Log Masuk");
+          updateSyncStatus("syncing", currentLang === "ms" ? "Mod Peranti" : "Device Mode");
         }
       });
     }
 
-    // Force Sync Button Action
+    // Force Sync Now (Manual Cloud Sync Trigger)
     window.forceSyncNow = async function () {
-      if (!currentUser) {
-        showToast("Sila log masuk akaun emel dahulu untuk segerak awan.", "warning");
+      if (!currentUser || !db) {
+        showToast(
+          currentLang === "ms"
+            ? "Sila log masuk Akaun terlebih dahulu untuk menyegerakkan ke awan."
+            : "Please sign in to your Account first to sync to the cloud.",
+          "warning"
+        );
         openAccountModal();
         return;
       }
-      updateSyncStatus("syncing", "Menyegerak...");
+
+      updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
       try {
         const colRef = collection(db, "artifacts", appId, "users", currentUser.uid, "diaries");
-        const snap = await getDocs(colRef);
+        const snapshot = await getDocs(colRef);
         const cloudIds = new Set();
         const cloudList = [];
-        snap.forEach(d => {
-          cloudIds.add(d.id);
-          cloudList.push({ ...d.data(), id: d.id, synced: true });
+
+        snapshot.forEach((docSnap) => {
+          cloudIds.add(docSnap.id);
+          cloudList.push({ ...docSnap.data(), id: docSnap.id, synced: true });
         });
 
-        let uploadedCount = 0;
-        for (const item of diaries) {
-          if (!cloudIds.has(item.id)) {
-            await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "diaries", item.id), {
-              ...item,
-              synced: true
-            });
-            uploadedCount++;
-          }
+        const localList = loadLocalDiaries(currentUser.uid);
+        const unsynced = localList.filter((item) => item && item.id && !cloudIds.has(item.id));
+
+        for (const item of unsynced) {
+          const docRef = doc(db, "artifacts", appId, "users", currentUser.uid, "diaries", item.id);
+          await setDoc(docRef, { ...item, synced: true });
+          cloudList.push({ ...item, synced: true });
         }
 
-        const merged = new Map();
-        [...diaries, ...cloudList].forEach(i => merged.set(i.id, { ...i, synced: true }));
-        diaries = Array.from(merged.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const mergedMap = new Map();
+        [...localList, ...cloudList].forEach((item) => {
+          if (item && item.id) mergedMap.set(item.id, { ...item, synced: true });
+        });
+
+        diaries = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         saveLocalDiaries(diaries, currentUser.uid);
         renderDiaryList();
-        updateSyncStatus("online", "Awan Aktif");
-        showToast(`Segerak selesai! (${uploadedCount} catatan baru dihantar ke awan)`, "success");
+        updateSyncStatus(
+          "online",
+          currentLang === "ms" ? "Awan Aktif" : "Cloud Active",
+          `☁️ Awan Firebase Aktif • ${diaries.length} rekod disegerakkan (${currentUser.email})`
+        );
+        showToast(
+          currentLang === "ms"
+            ? `Selesai! ${diaries.length} rekod disegerakkan dengan awan.`
+            : `Done! ${diaries.length} entries synced with cloud.`,
+          "success"
+        );
       } catch (err) {
-        updateSyncStatus("error", err.code || "Ralat Awan");
-        showToast(`Gagal segerak awan: ${err.message}`, "error");
+        console.error("Force sync error:", err);
+        updateSyncStatus("error", err.code || "Ralat Awan", `⚠️ Gagal segerak (${err.code}): ${err.message}`);
+        showToast(`Ralat awan: ${err.code || err.message}`, "error");
       }
+    };
+
+    // Full Translations Dictionary (BM & EN)
+    const translations = {
+      ms: {
+        headerSub: "Diari & Tadabbur Harian",
+        accountBtn: "Akaun",
+        tabWrite: "Tulis Diary",
+        tabList: "Pilih Diary",
+        tabTadabbur: "Tadabbur",
+        dailyReminder: "Peringatan Qalbu",
+        dailyVerse: '"Maka sesungguhnya bersama kesulitan itu ada kemudahan." (Al-Insyirah: 5)',
+        writeTitle: "Catatan Hati Hari Ini",
+        cancelEdit: "Batal Edit",
+        selectMood: "Keadaan Hati (Mood)",
+        moodGrateful: "Bersyukur",
+        moodPeaceful: "Tenang",
+        moodReflective: "Muhasabah",
+        moodSad: "Sedih",
+        moodLonging: "Rindu",
+        moodInspired: "Semangat",
+        titleLabel: "Tajuk Catatan",
+        titlePlaceholder: "Contoh: Nikmat ketenangan selepas Subuh...",
+        contentLabel: "Luahan & Refleksi",
+        contentPlaceholder: "Tuliskan apa yang terbuku di hati, kesyukuran hari ini, atau doa yang ingin dipanjatkan...",
+        gratitudeLabel: "Perkara Disyukuri Hari Ini (Alhamdulillah)",
+        gratitudePlaceholder: "Contoh: Kesihatan yang baik, keluarga, rezeki hari ini...",
+        saveBtn: "Simpan Diary",
+        archiveTitle: "Arkib & Senarai Diari",
+        syncNowBtn: "Segerak Awan",
+        manageAccountLink: "Urus Akaun",
+        searchPlaceholder: "Cari tajuk atau isi diari...",
+        allMoods: "Semua Mood",
+        tadabburTitle: "Ayat Pilihan & Tadabbur",
+        tadabburSub: "Pilih ayat untuk direnungi dan terus jadikan inspirasi catatan diari anda."
+      },
+      en: {
+        headerSub: "Daily Islamic Journal & Reflection",
+        accountBtn: "Account",
+        tabWrite: "Write Diary",
+        tabList: "Select Diary",
+        tabTadabbur: "Tadabbur",
+        dailyReminder: "Heart Reminder",
+        dailyVerse: '"For indeed, with hardship [will be] ease." (Al-Inshirah: 5)',
+        writeTitle: "Today's Heart Reflection",
+        cancelEdit: "Cancel Edit",
+        selectMood: "State of Heart (Mood)",
+        moodGrateful: "Grateful",
+        moodPeaceful: "Peaceful",
+        moodReflective: "Reflective",
+        moodSad: "Sad",
+        moodLonging: "Longing",
+        moodInspired: "Inspired",
+        titleLabel: "Entry Title",
+        titlePlaceholder: "Example: Peaceful morning after Fajr prayer...",
+        contentLabel: "Thoughts & Reflections",
+        contentPlaceholder: "Write what is in your heart, today's gratitude, or a prayer you wish to make...",
+        gratitudeLabel: "Things to Be Grateful For Today (Alhamdulillah)",
+        gratitudePlaceholder: "Example: Good health, family, today's blessings...",
+        saveBtn: "Save Diary",
+        archiveTitle: "Diary Archive & Entries",
+        syncNowBtn: "Sync Cloud",
+        manageAccountLink: "Manage Account",
+        searchPlaceholder: "Search diary title or content...",
+        allMoods: "All Moods",
+        tadabburTitle: "Selected Verses & Tadabbur",
+        tadabburSub: "Choose a verse to reflect upon and turn into your daily journal entry."
+      }
+    };
+
+    window.applyTranslations = function () {
+      const dict = translations[currentLang] || translations.ms;
+      const sub = document.getElementById("headerSubtitle");
+      if (sub) sub.textContent = dict.headerSub;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (key === "accountBtn" && currentUser) return;
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.setAttribute("placeholder", dict[key]);
+      });
+
+      const langBtn = document.getElementById("langToggleBtn");
+      if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+    };
+
+    window.toggleLanguage = function () {
+      currentLang = currentLang === "ms" ? "en" : "ms";
+      localStorage.setItem("jq_lang", currentLang);
+      applyTranslations();
+      renderTadabburList();
+      renderDiaryList();
     };
 
     // Save Diary Entry
@@ -682,16 +829,23 @@
         } catch (err) {
           console.error("Cloud save error:", err);
           updateSyncStatus("error", err.code || "Ralat Awan");
-          showToast(`Disimpan di peranti sahaja (Ralat awan: ${err.code || err.message})`, "warning");
+          showToast(`Disimpan di peranti sahaja (${err.code || "Ralat awan"})`, "warning");
         }
       } else {
-        showToast("Disimpan di peranti. Log masuk Akaun untuk simpan ke awan!", "success");
+        showToast("Disimpan di peranti. Log masuk Akaun untuk segerak ke awan.", "success");
       }
     };
 
-    // Delete Diary Entry
+    // Delete Diary Entry (Without blocked browser confirm() dialog)
+    let pendingDeleteId = null;
     window.deleteDiaryEntry = async function (id) {
-      if (!confirm("Padam catatan diari ini?")) return;
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        showToast("Tekan ikon tong sampah sekali lagi untuk sahkan padam.", "warning");
+        setTimeout(() => { if (pendingDeleteId === id) pendingDeleteId = null; }, 4000);
+        return;
+      }
+      pendingDeleteId = null;
       diaries = diaries.filter(d => d.id !== id);
       saveLocalDiaries(diaries, currentUser ? currentUser.uid : null);
       renderDiaryList();
@@ -736,10 +890,16 @@
     window.renderDiaryList = function () {
       const container = document.getElementById("diaryListContainer");
       const badge = document.getElementById("diaryCountBadge");
+      const listInfo = document.getElementById("listSyncInfo");
       const search = (document.getElementById("searchDiaryInput")?.value || "").toLowerCase();
       const moodFilter = document.getElementById("filterMoodSelect")?.value || "ALL";
 
       if (badge) badge.textContent = diaries.length;
+      if (listInfo) {
+        listInfo.textContent = currentUser
+          ? `Akaun: ${currentUser.email} • ${diaries.length} catatan ditemui`
+          : `Mod Peranti (${diaries.length} catatan) • Log masuk Akaun untuk segerak ke awan`;
+      }
 
       const filtered = diaries.filter(d => {
         const matchSearch =
@@ -967,13 +1127,6 @@
       applyThemeClass();
     };
 
-    window.toggleLanguage = function () {
-      currentLang = currentLang === "ms" ? "en" : "ms";
-      localStorage.setItem("jq_lang", currentLang);
-      document.getElementById("langToggleBtn").textContent = currentLang.toUpperCase();
-      renderTadabburList();
-    };
-
     function renderTadabburList() {
       const list = document.getElementById("tadabburList");
       if (!list) return;
@@ -1026,13 +1179,16 @@
     // Startup Initialization
     document.addEventListener("DOMContentLoaded", () => {
       applyThemeClass();
-      document.getElementById("langToggleBtn").textContent = currentLang.toUpperCase();
-      document.getElementById("todayDateDisplay").textContent = new Date().toLocaleDateString("ms-MY", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
+      applyTranslations();
+      document.getElementById("todayDateDisplay").textContent = new Date().toLocaleDateString(
+        currentLang === "ms" ? "ms-MY" : "en-US",
+        {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }
+      );
 
       // Immediately render local diaries on startup
       diaries = loadLocalDiaries(null);
