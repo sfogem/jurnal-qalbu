@@ -400,7 +400,7 @@
       setDoc,
       deleteDoc,
       onSnapshot,
-      getDocs
+      getDocsFromServer
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // Firebase Configuration (Project: diary-59ee9)
@@ -525,7 +525,7 @@
       if (!user || !db) return;
 
       updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
-      const colRef = collection(db, "artifacts", appId, "users", user.uid, "diaries");
+      const colRef = collection(db, "users", user.uid, "diaries");
 
       unsubscribeSnapshot = onSnapshot(colRef, async (snapshot) => {
         const cloudList = [];
@@ -545,7 +545,7 @@
 
         for (const item of unsynced) {
           try {
-            const docRef = doc(db, "artifacts", appId, "users", user.uid, "diaries", item.id);
+            const docRef = doc(db, "users", user.uid, "diaries", item.id);
             await setDoc(docRef, { ...item, synced: true });
             cloudList.push({ ...item, synced: true });
           } catch (uploadErr) {
@@ -627,8 +627,8 @@
 
       updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
       try {
-        const colRef = collection(db, "artifacts", appId, "users", currentUser.uid, "diaries");
-        const snapshot = await getDocs(colRef);
+        const colRef = collection(db, "users", currentUser.uid, "diaries");
+        const snapshot = await getDocsFromServer(colRef);
         const cloudIds = new Set();
         const cloudList = [];
 
@@ -641,7 +641,7 @@
         const unsynced = localList.filter((item) => item && item.id && !cloudIds.has(item.id));
 
         for (const item of unsynced) {
-          const docRef = doc(db, "artifacts", appId, "users", currentUser.uid, "diaries", item.id);
+          const docRef = doc(db, "users", currentUser.uid, "diaries", item.id);
           await setDoc(docRef, { ...item, synced: true });
           cloudList.push({ ...item, synced: true });
         }
@@ -819,7 +819,7 @@
       // 2. Push to Firestore if logged in
       if (currentUser && db) {
         try {
-          const docRef = doc(db, "artifacts", appId, "users", currentUser.uid, "diaries", entryId);
+          const docRef = doc(db, "users", currentUser.uid, "diaries", entryId);
           await setDoc(docRef, { ...entryData, synced: true });
           entryData.synced = true;
           saveLocalDiaries(diaries, currentUser.uid);
@@ -852,7 +852,7 @@
 
       if (currentUser && db) {
         try {
-          await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "diaries", id));
+          await deleteDoc(doc(db, "users", currentUser.uid, "diaries", id));
           showToast("Catatan dipadam dari awan & peranti.", "success");
         } catch (err) {
           showToast("Dipadam di peranti sahaja.", "warning");
