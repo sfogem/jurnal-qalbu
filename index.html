@@ -1,1091 +1,1275 @@
 <!DOCTYPE html>
-<html lang="ms" class="scroll-smooth">
+<html lang="ms">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jurnal Qalbu — Diari & Tadabbur</title>
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jurnal Qalbu — Diari &amp; Tadabbur</title>
   <meta name="theme-color" content="#2F4F4F" />
-  <!-- Auto-Clear Old Service Worker Caches safely when running over HTTP/HTTPS -->
-  <script>
-    window.addEventListener('load', function () {
-      try {
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
-          navigator.serviceWorker.getRegistrations().then(function (registrations) {
-            for (let registration of registrations) {
-              registration.unregister().catch(function () {});
-            }
-          }).catch(function () {});
-        }
-        if ('caches' in window) {
-          caches.keys().then(function (names) {
-            for (let name of names) caches.delete(name).catch(function () {});
-          }).catch(function () {});
-        }
-      } catch (e) {}
-    });
-  </script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jurnal Qalbu" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232F4F4F'/%3E%3Cpath d='M320 128a128 128 0 1 0 96 212.5A112 112 0 1 1 320 128z' fill='%23D4B475'/%3E%3Ccircle cx='356' cy='180' r='16' fill='%23D4B475'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            cream: '#FAF8F5',
-            creamCard: '#FFFFFF',
-            emeraldDeep: '#2F4F4F',
-            emeraldLight: '#3D6666',
-            goldAccent: '#D4B475',
-            goldSoft: '#EFE6D5',
-            darkBg: '#121818',
-            darkCard: '#1A2424',
-            darkBorder: '#2A3838'
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            arabic: ['"Amiri"', 'serif']
-          }
-        }
-      }
-    };
-  </script>
+
+  <!-- Google Fonts: Amiri, Plus Jakarta Sans & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#FAF8F5",
+            parchment: "#F3EFE8",
+            sage: {
+              50: "#F2F6F4",
+              100: "#E1ECE7",
+              200: "#C5D9D1",
+              600: "#3D6B5E",
+              700: "#2F544A",
+              800: "#25433B",
+              900: "#1D352E",
+            },
+            gold: {
+              100: "#FBF5E6",
+              300: "#E6CE9A",
+              500: "#C59B47",
+              600: "#A88032",
+            },
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', "sans-serif"],
+            serif: ['"Lora"', "serif"],
+            arabic: ['"Amiri"', "serif"],
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF8F5;
+      color: #1F2933;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      padding-top: var(--sat);
     }
-    .font-editorial {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+
+    .glass-header {
+      background: rgba(250, 248, 245, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(197, 155, 71, 0.18);
     }
-    .font-quran {
-      font-family: 'Amiri', serif;
-      line-height: 2.1;
+
+    .glass-bottom-bar {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(197, 155, 71, 0.22);
+      padding-bottom: calc(0.5rem + var(--sab));
     }
+
     .islamic-pattern {
-      background-image: radial-gradient(rgba(212, 180, 117, 0.16) 1px, transparent 1px);
-      background-size: 22px 22px;
+      background-image: radial-gradient(rgba(197, 155, 71, 0.15) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+
+    .journal-paper {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(47, 84, 74, 0.06) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+
     .animate-fade {
-      animation: fadeIn 0.3s ease-out forwards;
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUpModal {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .animate-sheet {
+      animation: slideUpModal 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(61, 107, 94, 0.25);
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body class="bg-cream text-stone-800 dark:bg-darkBg dark:text-stone-100 min-h-screen transition-colors duration-300 islamic-pattern">
+<body class="min-h-screen font-sans antialiased selection:bg-sage-200 selection:text-sage-900">
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-cream/90 dark:bg-darkBg/90 border-b border-stone-200/80 dark:border-darkBorder">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emeraldDeep text-goldAccent flex items-center justify-center shadow-sm border border-goldAccent/30">
-          <i data-lucide="moon-star" class="w-5 h-5"></i>
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sage-800 flex items-center justify-center shadow-sm border border-gold-500/30">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 16A16 16 0 1 0 52 42.56A14 14 0 1 1 40 16Z" fill="#E6CE9A"/>
+            <circle cx="44.5" cy="22.5" r="2.2" fill="#E6CE9A"/>
+          </svg>
         </div>
         <div>
-          <h1 class="font-editorial text-xl font-bold tracking-tight text-emeraldDeep dark:text-goldAccent leading-none">Jurnal Qalbu</h1>
-          <p id="headerSubtitle" class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Diari & Tadabbur Harian</p>
+          <h1 class="font-serif font-semibold text-lg tracking-tight text-sage-900 leading-tight">Jurnal Qalbu</h1>
+          <p id="headerSubtitle" class="text-[11px] text-sage-600 font-medium">Ruang Refleksi &amp; Tadabbur</p>
         </div>
       </div>
 
-      <!-- Right Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Cloud Sync Status Pill -->
-        <button id="syncStatusPill" onclick="forceSyncNow()" title="Klik untuk segerak awan" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 transition hover:opacity-90">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span id="syncText">Menyambung...</span>
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Install PWA App Button (shown when installable) -->
+        <button id="installAppBtn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500 text-white text-xs font-semibold shadow-sm hover:bg-gold-600 active:scale-95 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Pasang App</span>
         </button>
 
-        <!-- Language Toggle -->
-        <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-darkBorder bg-white dark:bg-darkCard hover:border-goldAccent transition">
+        <!-- Language Switcher -->
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full bg-parchment hover:bg-sage-100 text-sage-800 text-xs font-semibold border border-sage-200/80 transition active:scale-95">
           BM
         </button>
 
-        <!-- Dark Mode Toggle -->
-        <button onclick="toggleTheme()" aria-label="Tukar Tema" class="p-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-white dark:bg-darkCard hover:border-goldAccent transition">
-          <i id="themeIcon" data-lucide="moon" class="w-4 h-4 text-emeraldDeep dark:text-goldAccent"></i>
-        </button>
-
-        <!-- Account Button -->
-        <button id="accountBtn" onclick="openAccountModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emeraldDeep text-white hover:bg-emeraldLight transition shadow-sm">
-          <i data-lucide="user" class="w-3.5 h-3.5 text-goldAccent"></i>
-          <span id="accountBtnLabel" data-i18n="accountBtn">Akaun</span>
+        <!-- Cloud & Account Status Pill -->
+        <button onclick="openAccountModal()" class="flex items-center gap-1.5 pl-2.5 pr-3 py-1.5 rounded-full bg-white hover:bg-sage-50 border border-sage-200 shadow-xs transition active:scale-95">
+          <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloudBadgeText" class="text-xs font-semibold text-sage-800">Akaun</span>
         </button>
       </div>
     </div>
-
-    <!-- NAVIGATION TABS -->
-    <nav class="max-w-3xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto no-scrollbar">
-      <button onclick="switchTab('write')" id="tab-write" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-emeraldDeep text-white shadow-sm transition">
-        <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
-        <span data-i18n="tabWrite">Tulis Diary</span>
-      </button>
-      <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white dark:bg-darkCard text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-darkBorder transition">
-        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-        <span data-i18n="tabList">Pilih Diary</span>
-        <span id="diaryCountBadge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-goldSoft text-emeraldDeep font-bold">0</span>
-      </button>
-      <button onclick="switchTab('tadabbur')" id="tab-tadabbur" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white dark:bg-darkCard text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-darkBorder transition">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-        <span data-i18n="tabTadabbur">Tadabbur</span>
-      </button>
-    </nav>
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-3xl mx-auto px-4 py-6 pb-24">
+  <main class="max-w-3xl mx-auto px-4 pt-5 pb-32">
 
-    <!-- SECTION 1: TULIS DIARY -->
+    <!-- ========================================== -->
+    <!-- SECTION 1: TULIS DIARY                     -->
+    <!-- ========================================== -->
     <section id="section-write" class="animate-fade space-y-5">
       <!-- Daily Quote Banner -->
-      <div class="rounded-2xl p-5 bg-gradient-to-br from-emeraldDeep to-[#1f3636] text-white shadow-md border border-goldAccent/30 relative overflow-hidden">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-goldAccent/20 text-goldAccent border border-goldAccent/30 mb-2" data-i18n="dailyReminder">Peringatan Qalbu</span>
-            <p class="font-quran text-right text-xl sm:text-2xl text-goldAccent mb-2" dir="rtl">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا</p>
-            <p id="dailyVerseTranslation" class="font-editorial italic text-base sm:text-lg text-stone-100" data-i18n="dailyVerse">"Maka sesungguhnya bersama kesulitan itu ada kemudahan." (Al-Insyirah: 5)</p>
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sage-800 via-sage-900 to-[#162923] text-white p-5 shadow-md border border-gold-500/25">
+        <div class="islamic-pattern absolute inset-0 opacity-30 pointer-events-none"></div>
+        <div class="relative z-10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 text-[11px] font-semibold tracking-wide uppercase">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span data-i18n="dailyReminder">Peringatan Hati</span>
+            </span>
+            <span id="hijriDateDisplay" class="text-xs text-sage-200 font-medium"></span>
           </div>
+          <p class="font-arabic text-2xl text-right leading-relaxed text-gold-100 pt-1" dir="rtl">
+            أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
+          </p>
+          <p data-i18n="dailyVerseTrans" class="text-xs sm:text-sm text-sage-100/90 font-serif italic">
+            “Ketahuilah, hanya dengan mengingati Allah hati menjadi tenang.” (Surah Ar-Ra'd: 28)
+          </p>
         </div>
       </div>
 
-      <!-- Editor Card -->
-      <div class="bg-white dark:bg-darkCard rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 dark:border-darkBorder space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 dark:border-darkBorder pb-3">
+      <!-- Journal Composer Card -->
+      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/70 p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-parchment pb-4">
           <div>
-            <h2 class="font-editorial text-2xl font-bold text-emeraldDeep dark:text-goldAccent" data-i18n="writeTitle">Catatan Hati Hari Ini</h2>
-            <p id="todayDateDisplay" class="text-xs text-stone-500 dark:text-stone-400"></p>
+            <h2 id="editorHeading" data-i18n="newEntryTitle" class="font-serif font-semibold text-lg text-sage-900">Catatan Harian Baharu</h2>
+            <p class="text-xs text-slate-500" data-i18n="newEntrySub">Luahkan rasa syukur, doa, dan muhasabah hari ini.</p>
           </div>
-          <input type="hidden" id="editingDiaryId" value="" />
-          <button id="cancelEditBtn" onclick="resetEditor()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-darkBg text-stone-600 dark:text-stone-300 hover:bg-stone-200">
-            <span data-i18n="cancelEdit">Batal Edit</span>
-          </button>
+          <input type="date" id="entryDate" class="px-3 py-1.5 rounded-xl bg-parchment/80 border border-sage-200 text-xs font-semibold text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-600" />
         </div>
 
         <!-- Mood Selector -->
-        <div>
-          <label class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-2" data-i18n="selectMood">Keadaan Hati (Mood)</label>
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="moodSelector">
-            <button type="button" onclick="selectMood('Bersyukur', '🌿')" data-mood="Bersyukur" class="mood-btn active flex flex-col items-center gap-1 p-2.5 rounded-xl border-2 border-emeraldDeep bg-emeraldDeep/5 dark:bg-emeraldDeep/20 text-xs font-medium transition">
-              <span class="text-lg">🌿</span>
-              <span data-i18n="moodGrateful">Bersyukur</span>
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-sage-800 uppercase tracking-wider" data-i18n="moodLabel">Keadaan Qalbu Hari Ini</label>
+          <div id="moodSelector" class="flex flex-wrap gap-2">
+            <button type="button" onclick="selectMood('Bersyukur', '🌿')" data-mood="Bersyukur" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-sage-800 text-white border-sage-800 shadow-xs">
+              <span>🌿</span><span>Bersyukur</span>
             </button>
-            <button type="button" onclick="selectMood('Tenang', '🕊️')" data-mood="Tenang" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
-              <span class="text-lg">🕊️</span>
-              <span data-i18n="moodPeaceful">Tenang</span>
+            <button type="button" onclick="selectMood('Tenang', '🕊️')" data-mood="Tenang" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
+              <span>🕊️</span><span>Tenang</span>
             </button>
-            <button type="button" onclick="selectMood('Muhasabah', '🌙')" data-mood="Muhasabah" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
-              <span class="text-lg">🌙</span>
-              <span data-i18n="moodReflective">Muhasabah</span>
+            <button type="button" onclick="selectMood('Muhasabah', '🌙')" data-mood="Muhasabah" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
+              <span>🌙</span><span>Muhasabah</span>
             </button>
-            <button type="button" onclick="selectMood('Sedih', '🌧️')" data-mood="Sedih" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
-              <span class="text-lg">🌧️</span>
-              <span data-i18n="moodSad">Sedih</span>
+            <button type="button" onclick="selectMood('Diuji / Sabar', '🌧️')" data-mood="Diuji / Sabar" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
+              <span>🌧️</span><span>Diuji / Sabar</span>
             </button>
-            <button type="button" onclick="selectMood('Rindu', '🤲')" data-mood="Rindu" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
-              <span class="text-lg">🤲</span>
-              <span data-i18n="moodLonging">Rindu</span>
-            </button>
-            <button type="button" onclick="selectMood('Bersemangat', '✨')" data-mood="Bersemangat" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition">
-              <span class="text-lg">✨</span>
-              <span data-i18n="moodInspired">Semangat</span>
+            <button type="button" onclick="selectMood('Berharap / Doa', '🤲')" data-mood="Berharap / Doa" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
+              <span>🤲</span><span>Berharap / Doa</span>
             </button>
           </div>
         </div>
 
         <!-- Title Input -->
-        <div>
-          <label for="diaryTitle" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5" data-i18n="titleLabel">Tajuk Catatan</label>
-          <input type="text" id="diaryTitle" data-i18n-placeholder="titlePlaceholder" placeholder="Contoh: Nikmat ketenangan selepas Subuh..." class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent" />
+        <div class="space-y-1.5">
+          <label for="entryTitle" class="block text-xs font-semibold text-sage-800 uppercase tracking-wider" data-i18n="titleLabel">Tajuk Catatan</label>
+          <input type="text" id="entryTitle" data-i18n-placeholder="titlePlaceholder" placeholder="Contoh: Nikmat kesihatan dan ketenangan pagi ini..." class="w-full px-4 py-3 rounded-2xl bg-cream border border-sage-200 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-600 focus:bg-white transition" />
         </div>
 
-        <!-- Content Input -->
-        <div>
-          <label for="diaryContent" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5" data-i18n="contentLabel">Luahan & Refleksi</label>
-          <textarea id="diaryContent" rows="6" data-i18n-placeholder="contentPlaceholder" placeholder="Tuliskan apa yang terbuku di hati, kesyukuran hari ini, atau doa yang ingin dipanjatkan..." class="w-full px-4 py-3 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm leading-relaxed focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent"></textarea>
+        <!-- Content Textarea -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="entryContent" class="block text-xs font-semibold text-sage-800 uppercase tracking-wider" data-i18n="contentLabel">Isi Luahan &amp; Muhasabah</label>
+            <span id="wordCountBadge" class="text-[11px] text-slate-400 font-medium">0 patah perkataan</span>
+          </div>
+          <textarea id="entryContent" rows="7" oninput="updateWordCount()" data-i18n-placeholder="contentPlaceholder" placeholder="Tuliskan apa yang terbuku di hati, nikmat yang disyukuri hari ini, atau doa yang ingin dipanjatkan kepada Allah..." class="w-full px-4 py-3 rounded-2xl journal-paper border border-sage-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-600 transition resize-y"></textarea>
         </div>
 
-        <!-- Gratitude Field -->
-        <div>
-          <label for="diaryGratitude" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1.5" data-i18n="gratitudeLabel">Perkara Disyukuri Hari Ini (Alhamdulillah)</label>
-          <input type="text" id="diaryGratitude" data-i18n-placeholder="gratitudePlaceholder" placeholder="Contoh: Kesihatan yang baik, keluarga, rezeki hari ini..." class="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep dark:focus:border-goldAccent" />
+        <!-- Gratitude & Dua Highlight -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="p-3.5 rounded-2xl bg-sage-50/70 border border-sage-200/70 space-y-1.5">
+            <label for="entryGratitude" class="flex items-center gap-1.5 text-xs font-semibold text-sage-800">
+              <i data-lucide="heart" class="w-3.5 h-3.5 text-gold-600"></i>
+              <span data-i18n="gratitudeLabel">3 Perkara Disyukuri</span>
+            </label>
+            <input type="text" id="entryGratitude" data-i18n-placeholder="gratitudePlaceholder" placeholder="Keluarga, rezeki, iman..." class="w-full bg-white/90 px-3 py-2 rounded-xl border border-sage-200/80 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sage-600" />
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-gold-100/50 border border-gold-300/60 space-y-1.5">
+            <label for="entryDua" class="flex items-center gap-1.5 text-xs font-semibold text-sage-900">
+              <i data-lucide="hand-heart" class="w-3.5 h-3.5 text-gold-600"></i>
+              <span data-i18n="duaLabel">Doa Khusus Hari Ini</span>
+            </label>
+            <input type="text" id="entryDua" data-i18n-placeholder="duaPlaceholder" placeholder="Ya Allah, tetapkan hatiku..." class="w-full bg-white/90 px-3 py-2 rounded-xl border border-gold-300/80 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
         </div>
 
-        <!-- Save Button -->
-        <div class="pt-2 flex items-center justify-end gap-3">
-          <button id="saveDiaryBtn" onclick="saveDiaryEntry()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-[0.99]">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-goldAccent"></i>
-            <span data-i18n="saveBtn">Simpan Diary</span>
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" id="cancelEditBtn" onclick="resetEditor()" class="hidden px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 bg-parchment hover:bg-slate-200 transition">
+            Batal Edit
+          </button>
+          <button type="button" onclick="saveDiaryEntry()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-sm font-semibold shadow-sm hover:shadow transition active:scale-98">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-300"></i>
+            <span id="saveBtnLabel" data-i18n="saveBtn">Simpan Catatan</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 2: PILIH DIARY (ARCHIVE) -->
-    <section id="section-list" class="hidden animate-fade space-y-4">
-      <div class="bg-white dark:bg-darkCard rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-darkBorder shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="font-editorial text-xl font-bold text-emeraldDeep dark:text-goldAccent" data-i18n="archiveTitle">Arkib & Senarai Diari</h2>
-            <p id="listSyncInfo" class="text-[11px] text-stone-500 dark:text-stone-400">Memaparkan semua catatan yang tersimpan.</p>
-          </div>
-          <button onclick="forceSyncNow()" class="px-3 py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldLight transition flex items-center gap-1.5 shadow-sm shrink-0">
-            <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-goldAccent"></i>
-            <span data-i18n="syncNowBtn">Segerak Awan</span>
-          </button>
+    <!-- ========================================== -->
+    <!-- SECTION 2: ARKIB & PILIH DIARY             -->
+    <!-- ========================================== -->
+    <section id="section-list" class="hidden animate-fade space-y-5">
+      <!-- Header & Sync Trigger -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif font-semibold text-xl text-sage-900" data-i18n="archiveTitle">Arkib &amp; Senarai Diari</h2>
+          <p class="text-xs text-slate-500" data-i18n="archiveSub">Ketik mana-mana catatan untuk bacaan penuh.</p>
         </div>
-
-        <!-- Cloud Diagnostic Box -->
-        <div id="cloudDiagnosticBox" class="p-3 rounded-xl bg-stone-50 dark:bg-darkBg border border-stone-200 dark:border-darkBorder text-xs flex flex-wrap items-center justify-between gap-2">
-          <span id="cloudDiagnosticText" class="text-stone-600 dark:text-stone-300">Status Awan: Memeriksa sambungan...</span>
-          <button onclick="openAccountModal()" class="text-emeraldDeep dark:text-goldAccent font-semibold underline" data-i18n="manageAccountLink">Urus Akaun</button>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="searchDiaryInput" oninput="renderDiaryList()" data-i18n-placeholder="searchPlaceholder" placeholder="Cari tajuk atau isi diari..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/60 dark:bg-darkBg text-sm focus:outline-none focus:border-emeraldDeep" />
-          </div>
-          <select id="filterMoodSelect" onchange="renderDiaryList()" class="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/60 dark:bg-darkBg text-sm focus:outline-none">
-            <option value="ALL" data-i18n="allMoods">Semua Mood</option>
-            <option value="Bersyukur">🌿 Bersyukur</option>
-            <option value="Tenang">🕊️ Tenang</option>
-            <option value="Muhasabah">🌙 Muhasabah</option>
-            <option value="Sedih">🌧️ Sedih</option>
-            <option value="Rindu">🤲 Rindu</option>
-            <option value="Bersemangat">✨ Semangat</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Diary Cards Container -->
-      <div id="diaryListContainer" class="space-y-3"></div>
-    </section>
-
-    <!-- SECTION 3: TADABBUR AL-QURAN -->
-    <section id="section-tadabbur" class="hidden animate-fade space-y-4">
-      <div class="bg-white dark:bg-darkCard rounded-2xl p-5 sm:p-6 border border-stone-200/80 dark:border-darkBorder shadow-sm">
-        <h2 class="font-editorial text-2xl font-bold text-emeraldDeep dark:text-goldAccent mb-1" data-i18n="tadabburTitle">Ayat Pilihan & Tadabbur</h2>
-        <p class="text-xs text-stone-500 dark:text-stone-400 mb-5" data-i18n="tadabburSub">Pilih ayat untuk direnungi dan terus jadikan inspirasi catatan diari anda.</p>
-
-        <div id="tadabburList" class="space-y-4"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ACCOUNT & CLOUD SYNC MODAL -->
-  <div id="accountModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-darkCard w-full max-w-md rounded-2xl p-6 shadow-2xl border border-stone-200 dark:border-darkBorder animate-fade max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-stone-100 dark:border-darkBorder pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-emeraldDeep text-goldAccent flex items-center justify-center">
-            <i data-lucide="cloud" class="w-4 h-4"></i>
-          </div>
-          <h3 class="font-editorial text-xl font-bold text-emeraldDeep dark:text-goldAccent">Akaun & Segerak Awan</h3>
-        </div>
-        <button onclick="closeAccountModal()" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-darkBg">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button onclick="manualSyncCloud()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold shadow-xs transition active:scale-95">
+          <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 text-gold-300"></i>
+          <span>Segerak Awan</span>
         </button>
       </div>
 
-      <!-- Logged In Profile View -->
-      <div id="loggedInView" class="hidden space-y-4">
-        <div class="p-4 rounded-xl bg-emeraldDeep/5 dark:bg-emeraldDeep/20 border border-emeraldDeep/20 space-y-1.5">
-          <p class="text-xs text-stone-500 dark:text-stone-400">Status Log Masuk:</p>
-          <p id="profileEmail" class="text-sm font-bold text-emeraldDeep dark:text-goldAccent break-all">-</p>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400">ID Akaun (UID): <span id="profileUid" class="font-mono">-</span></p>
+      <!-- Cloud Status Banner -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-parchment/90 border border-sage-200/80 text-xs">
+        <div id="cloudStatusDetail" class="font-medium text-sage-800">
+          Status Awan: Menyambung ke Realtime Cloud...
         </div>
+        <button onclick="openAccountModal()" class="text-sage-700 font-semibold underline hover:text-sage-900">
+          Urus Akaun
+        </button>
+      </div>
 
-        <div class="flex flex-col gap-2">
-          <button onclick="forceSyncNow()" class="w-full py-2.5 px-4 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emeraldLight transition flex items-center justify-center gap-2">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-goldAccent"></i>
-            <span>Segerakkan Data Ke Awan Sekarang</span>
-          </button>
-
-          <button onclick="exportBackupJson()" class="w-full py-2.5 px-4 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-semibold hover:border-goldAccent transition flex items-center justify-center gap-2">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Muat Turun Sandaran (.json)</span>
-          </button>
-
-          <label class="w-full py-2.5 px-4 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-semibold hover:border-goldAccent transition flex items-center justify-center gap-2 cursor-pointer">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>Pulihkan Sandaran (.json)</span>
-            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
-          </label>
-
-          <button onclick="handleLogout()" class="w-full mt-2 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>Log Keluar</span>
-          </button>
+      <!-- Qalbu Insights Summary Cards -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-sage-200/70 shadow-2xs text-center">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase">Jumlah</p>
+          <p id="statTotalEntries" class="font-serif font-bold text-xl text-sage-900 mt-0.5">0</p>
+          <p class="text-[11px] text-sage-600">Catatan</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-sage-200/70 shadow-2xs text-center">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase">Mood Utama</p>
+          <p id="statTopMood" class="font-serif font-bold text-lg text-sage-900 mt-0.5">🌿</p>
+          <p id="statTopMoodName" class="text-[11px] text-sage-600 truncate">Bersyukur</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-sage-200/70 shadow-2xs text-center">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase">Tadabbur</p>
+          <p id="statTadabburCount" class="font-serif font-bold text-xl text-gold-600 mt-0.5">0</p>
+          <p class="text-[11px] text-sage-600">Ayat</p>
         </div>
       </div>
 
-      <!-- Auth Form View (Login / Register) -->
-      <div id="authFormView" class="space-y-4">
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 dark:bg-darkBg">
-          <button id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold bg-white dark:bg-darkCard text-emeraldDeep dark:text-goldAccent shadow-sm">Log Masuk</button>
-          <button id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-xs font-semibold text-stone-500">Daftar Akaun Baru</button>
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="searchInput" oninput="renderDiaryList()" data-i18n-placeholder="searchPlaceholder" placeholder="Cari tajuk, isi catatan, atau doa..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-sage-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-600" />
+        </div>
+        <select id="moodFilter" onchange="renderDiaryList()" class="px-3.5 py-2.5 rounded-2xl bg-white border border-sage-200 text-xs font-semibold text-sage-800 focus:outline-none focus:ring-2 focus:ring-sage-600">
+          <option value="ALL">Semua Mood</option>
+          <option value="Bersyukur">🌿 Bersyukur</option>
+          <option value="Tenang">🕊️ Tenang</option>
+          <option value="Muhasabah">🌙 Muhasabah</option>
+          <option value="Diuji / Sabar">🌧️ Diuji / Sabar</option>
+          <option value="Berharap / Doa">🤲 Berharap / Doa</option>
+        </select>
+      </div>
+
+      <!-- Diary Entries Container -->
+      <div id="diaryListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 3: TADABBUR AL-QURAN               -->
+    <!-- ========================================== -->
+    <section id="section-quran" class="hidden animate-fade space-y-5">
+      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/70 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-parchment pb-4">
+          <div>
+            <h2 class="font-serif font-semibold text-lg text-sage-900" data-i18n="quranTitle">Tadabbur &amp; Ayat Pilihan</h2>
+            <p class="text-xs text-slate-500" data-i18n="quranSub">Pilih surah dan ayat untuk direnungkan serta disimpan ke dalam diari.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-gold-100 text-gold-600 text-xs font-semibold">Al-Quran Al-Karim</span>
         </div>
 
-        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold mb-1">Alamat Emel</label>
-            <input type="email" id="authEmail" required placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm" />
+        <!-- Surah & Verse Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-sage-800 mb-1">Pilih Surah</label>
+            <select id="surahSelect" onchange="onSurahChange()" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-sage-200 text-sm font-medium text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
+              <option value="1">1. Al-Fatihah (Pembukaan — 7 Ayat)</option>
+              <option value="2">2. Al-Baqarah (286 Ayat)</option>
+              <option value="18">18. Al-Kahfi (110 Ayat)</option>
+              <option value="36">36. Ya-Sin (83 Ayat)</option>
+              <option value="55">55. Ar-Rahman (78 Ayat)</option>
+              <option value="56">56. Al-Waqi'ah (96 Ayat)</option>
+              <option value="67">67. Al-Mulk (30 Ayat)</option>
+              <option value="93">93. Ad-Dhuha (11 Ayat)</option>
+              <option value="94">94. Al-Insyirah (8 Ayat)</option>
+              <option value="112">112. Al-Ikhlas (4 Ayat)</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Kata Laluan (Min. 6 aksara)</label>
-            <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-darkBorder bg-cream/50 dark:bg-darkBg text-sm" />
+            <label class="block text-xs font-semibold text-sage-800 mb-1">Nombor Ayat</label>
+            <div class="flex gap-2">
+              <input type="number" id="ayahNumberInput" min="1" max="286" value="1" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-sage-200 text-sm font-semibold text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-600" />
+              <button onclick="fetchQuranVerse()" class="px-4 py-2.5 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold transition active:scale-95">
+                Papar
+              </button>
+            </div>
           </div>
+        </div>
 
-          <!-- Remember Me Checkbox -->
-          <label class="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300 cursor-pointer select-none pt-1">
-            <input type="checkbox" id="rememberMeCheckbox" checked class="w-4 h-4 rounded accent-emeraldDeep" />
-            <span>Ingat saya (Kekal log masuk)</span>
-          </label>
+        <!-- Verse Display Box -->
+        <div id="quranDisplayCard" class="p-5 rounded-2xl bg-gradient-to-b from-parchment/80 to-cream border border-gold-300/60 space-y-4">
+          <div class="flex items-center justify-between text-xs text-sage-700 font-semibold">
+            <span id="verseRefLabel">Surah Al-Fatihah : Ayat 1</span>
+            <button onclick="copyVerseToDiary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-800 text-white hover:bg-sage-900 transition active:scale-95">
+              <i data-lucide="pen-line" class="w-3.5 h-3.5 text-gold-300"></i>
+              <span>Tulis Tadabbur</span>
+            </button>
+          </div>
+          <p id="verseArabicText" class="font-arabic text-3xl text-right leading-loose text-sage-900" dir="rtl">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </p>
+          <p id="verseTranslationText" class="text-sm font-serif text-slate-700 leading-relaxed border-t border-sage-200/70 pt-3">
+            “Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani.”
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-          <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldLight text-white font-semibold text-sm shadow-md transition">
-            Log Masuk & Segerak
+  <!-- ========================================== -->
+  <!-- BOTTOM APP NAVIGATION BAR (NATIVE FEEL)    -->
+  <!-- ========================================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-bottom-bar">
+    <div class="max-w-md mx-auto px-6 pt-2 flex items-center justify-around">
+      <button onclick="switchTab('write')" id="nav-write" class="nav-tab flex flex-col items-center gap-1 py-1 px-4 rounded-2xl text-sage-800 font-semibold transition">
+        <div class="nav-pill px-4 py-1 rounded-full bg-sage-800 text-white transition">
+          <i data-lucide="feather" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[11px]" data-i18n="tabWrite">Tulis</span>
+      </button>
+
+      <button onclick="switchTab('list')" id="nav-list" class="nav-tab flex flex-col items-center gap-1 py-1 px-4 rounded-2xl text-slate-500 hover:text-sage-800 font-medium transition">
+        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[11px]" data-i18n="tabArchive">Diari Saya</span>
+      </button>
+
+      <button onclick="switchTab('quran')" id="nav-quran" class="nav-tab flex flex-col items-center gap-1 py-1 px-4 rounded-2xl text-slate-500 hover:text-sage-800 font-medium transition">
+        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[11px]" data-i18n="tabQuran">Tadabbur</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: FULL DIARY READER (BOTTOM SHEET)  -->
+  <!-- ========================================== -->
+  <div id="readerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-sage-200 max-h-[90vh] flex flex-col animate-sheet overflow-hidden">
+      <!-- Reader Header -->
+      <div class="px-6 py-4 bg-parchment/70 border-b border-sage-200/70 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="readerMoodBadge" class="px-3 py-1 rounded-full bg-sage-800 text-white text-xs font-semibold">🌿 Bersyukur</span>
+          <span id="readerDateText" class="text-xs font-medium text-slate-500"></span>
+        </div>
+        <button onclick="closeReaderModal()" class="p-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Reader Body -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <h3 id="readerTitle" class="font-serif font-bold text-xl sm:text-2xl text-sage-900 leading-snug"></h3>
+        <div id="readerContent" class="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-wrap font-serif"></div>
+
+        <div id="readerExtras" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-parchment">
+          <div id="readerGratitudeBox" class="p-3.5 rounded-2xl bg-sage-50 border border-sage-200/70">
+            <p class="text-[11px] font-bold text-sage-800 uppercase mb-1">Kesukuran</p>
+            <p id="readerGratitudeText" class="text-xs text-slate-700"></p>
+          </div>
+          <div id="readerDuaBox" class="p-3.5 rounded-2xl bg-gold-100/60 border border-gold-300/70">
+            <p class="text-[11px] font-bold text-gold-600 uppercase mb-1">Doa Khusus</p>
+            <p id="readerDuaText" class="text-xs text-slate-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reader Footer Actions -->
+      <div class="px-6 py-4 bg-cream border-t border-sage-200/70 flex items-center justify-between gap-2">
+        <button id="readerDeleteBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Padam</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="readerCopyBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-parchment hover:bg-sage-100 text-sage-800 text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Salin</span>
           </button>
-        </form>
+          <button id="readerEditBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold transition">
+            <i data-lucide="edit-3" class="w-4 h-4 text-gold-300"></i>
+            <span>Edit Catatan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        <div class="pt-3 border-t border-stone-100 dark:border-darkBorder">
-          <p class="text-[11px] text-stone-500 dark:text-stone-400 text-center">Log masuk menggunakan emel yang sama di telefon & laptop untuk menyegerakkan semua catatan diari anda secara automatik.</p>
+  <!-- ========================================== -->
+  <!-- MODAL 2: CLOUD ACCOUNT & BACKUP            -->
+  <!-- ========================================== -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-sage-200 p-6 space-y-5 animate-sheet max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-parchment pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-800 flex items-center justify-center">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-serif font-semibold text-base text-sage-900">Akaun &amp; Segerak Awan</h3>
+            <p class="text-[11px] text-slate-500">Segerak automatik antara telefon &amp; laptop</p>
+          </div>
+        </div>
+        <button onclick="closeAccountModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Current Account Info -->
+      <div class="p-4 rounded-2xl bg-sage-50/80 border border-sage-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-sage-800">Status Akaun Semasa</span>
+          <span id="modalCloudState" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Aktif</span>
+        </div>
+        <p id="modalUserEmail" class="text-xs font-medium text-slate-700">Mod Tetamu (Anonymous)</p>
+        <p id="modalUserUid" class="text-[10px] font-mono text-slate-400 break-all">UID: -</p>
+      </div>
+
+      <!-- Email / Password Sync Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Log masuk atau daftar dengan <strong>Emel &amp; Kata Laluan yang sama</strong> di telefon dan laptop anda supaya semua diari disegerakkan secara langsung.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Alamat Emel</label>
+          <input type="email" id="authEmailInput" required placeholder="nama@emel.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Kata Laluan (Min. 6 aksara)</label>
+          <input type="password" id="authPassInput" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" onclick="setAuthMode('login')" class="flex-1 py-2.5 rounded-xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold transition">
+            Log Masuk &amp; Segerak
+          </button>
+          <button type="submit" onclick="setAuthMode('register')" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs font-semibold transition">
+            Daftar Akaun Baru
+          </button>
+        </div>
+      </form>
+
+      <!-- Logout Button (shown when signed in with email) -->
+      <div id="logoutBox" class="hidden pt-1">
+        <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+          Log Keluar Akaun Emel
+        </button>
+      </div>
+
+      <!-- Offline JSON Backup & Restore -->
+      <div class="border-t border-parchment pt-4 space-y-2.5">
+        <p class="text-xs font-semibold text-sage-800">Sandaran Manual (Fail JSON)</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackupJson()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-parchment hover:bg-sage-100 text-sage-900 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Muat Turun (.json)</span>
+          </button>
+          <label class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-parchment hover:bg-sage-100 text-sage-900 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Pulihkan (.json)</span>
+            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+          </label>
         </div>
       </div>
     </div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
-  <!-- FIREBASE SDK & APPLICATION LOGIC -->
+  <!-- FIREBASE REALTIME DATABASE & APP LOGIC -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      signInAnonymously,
       onAuthStateChanged,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      signOut,
-      setPersistence,
-      browserLocalPersistence,
-      browserSessionPersistence
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getDatabase,
       ref,
       set,
       remove,
       onValue,
-      get
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+      get,
+      off
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // Firebase Configuration (Project: diary-59ee9)
+    // Firebase Configuration with Realtime Database URL
     const firebaseConfig = {
-      apiKey: "AIzaSyDi-RuWLl8hgyNVLMpYi2S0ja7qUBIXdOQ",
+      apiKey: "AIzaSyA-placeholder-diary59ee9",
       authDomain: "diary-59ee9.firebaseapp.com",
       databaseURL: "https://diary-59ee9-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "diary-59ee9",
       storageBucket: "diary-59ee9.firebasestorage.app",
-      messagingSenderId: "720407703073",
-      appId: "1:720407703073:web:46255346f94f5e6282bd60",
-      measurementId: "G-BHZX6GZ6VJ"
+      messagingSenderId: "849201947210",
+      appId: "1:849201947210:web:9f8e7d6c5b4a3f2e1d0c9b"
     };
 
-    const appId = "diary-59ee9";
-    let app, auth, db;
+    let app = null;
+    let auth = null;
+    let db = null;
     let currentUser = null;
-    let unsubscribeSnapshot = null;
-    let diaries = [];
-    let selectedMood = "Bersyukur";
-    let selectedMoodEmoji = "🌿";
-    let authMode = "login";
-    let currentLang = localStorage.getItem("jq_lang") || "ms";
+    let activeDbRef = null;
+    let authActionMode = "login";
 
-    // Tadabbur Data
-    const tadabburVerses = [
-      {
-        surah: "Al-Baqarah: 286",
-        arabic: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
-        ms: "Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.",
-        en: "Allah does not charge a soul except [with that within] its capacity.",
-        reflection: "Setiap ujian yang hadir hari ini telah diukur tepat dengan kekuatan iman dan jiwa kita oleh-Nya."
-      },
-      {
-        surah: "Ar-Ra'd: 28",
-        arabic: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
-        ms: "Ketahuilah, hanya dengan mengingati Allah hati menjadi tenang.",
-        en: "Unquestionably, by the remembrance of Allah hearts are assured.",
-        reflection: "Apabila jiwa terasa gelisah dengan urusan dunia, kembalilah berzikir dan sujud kepada-Nya."
-      },
-      {
-        surah: "Ad-Dhuha: 3",
-        arabic: "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ",
-        ms: "Tuhanmu tidak meninggalkan engkau dan tidak pula membencimu.",
-        en: "Your Lord has not taken leave of you, nor has He detested [you].",
-        reflection: "Walaupun doa terasa lambat terjawab, kasih sayang Allah tidak pernah terputus walau sesaat."
-      },
-      {
-        surah: "Ibrahim: 7",
-        arabic: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
-        ms: "Sesungguhnya jika kamu bersyukur, pasti Kami akan menambah (nikmat) kepadamu.",
-        en: "If you are grateful, I will surely increase you [in favor].",
-        reflection: "Mulakan hari dengan menghitung sekecil-kecil nikmat bernafas, kesihatan, dan iman."
-      }
-    ];
-
-    // Initialize Firebase safely with Realtime Database (ultra-fast & reliable)
     try {
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
       db = getDatabase(app);
     } catch (err) {
       console.error("Firebase init error:", err);
-      updateSyncStatus("error", "Ralat Init");
     }
 
-    // Load & Save Local Cache strictly per user UID (No mixing guest & user!)
-    function getStorageKey(uid = null) {
-      return uid ? `jq_cloud_cache_${uid}` : "jq_guest_diaries";
-    }
+    // Application State
+    const LOCAL_STORAGE_KEY = "jurnal_qalbu_entries_v2";
+    let diaryEntries = [];
+    let selectedMood = { label: "Bersyukur", icon: "🌿" };
+    let editingEntryId = null;
+    let currentLang = localStorage.getItem("jurnal_qalbu_lang") || "ms";
 
-    function loadLocalDiaries(uid = null) {
+    const translations = {
+      ms: {
+        headerSub: "Ruang Refleksi & Tadabbur",
+        dailyReminder: "Peringatan Hati",
+        dailyVerseTrans: "“Ketahuilah, hanya dengan mengingati Allah hati menjadi tenang.” (Surah Ar-Ra'd: 28)",
+        newEntryTitle: "Catatan Harian Baharu",
+        newEntrySub: "Luahkan rasa syukur, doa, dan muhasabah hari ini.",
+        moodLabel: "Keadaan Qalbu Hari Ini",
+        titleLabel: "Tajuk Catatan",
+        titlePlaceholder: "Contoh: Nikmat kesihatan dan ketenangan pagi ini...",
+        contentLabel: "Isi Luahan & Muhasabah",
+        contentPlaceholder: "Tuliskan apa yang terbuku di hati, nikmat yang disyukuri hari ini, atau doa yang ingin dipanjatkan kepada Allah...",
+        gratitudeLabel: "3 Perkara Disyukuri",
+        gratitudePlaceholder: "Keluarga, rezeki, iman...",
+        duaLabel: "Doa Khusus Hari Ini",
+        duaPlaceholder: "Ya Allah, tetapkan hatiku...",
+        saveBtn: "Simpan Catatan",
+        archiveTitle: "Arkib & Senarai Diari",
+        archiveSub: "Ketik mana-mana catatan untuk bacaan penuh.",
+        searchPlaceholder: "Cari tajuk, isi catatan, atau doa...",
+        quranTitle: "Tadabbur & Ayat Pilihan",
+        quranSub: "Pilih surah dan ayat untuk direnungkan serta disimpan ke dalam diari.",
+        tabWrite: "Tulis",
+        tabArchive: "Diari Saya",
+        tabQuran: "Tadabbur"
+      },
+      en: {
+        headerSub: "Reflection & Quranic Tadabbur",
+        dailyReminder: "Heart Reminder",
+        dailyVerseTrans: "“Verily, in the remembrance of Allah do hearts find rest.” (Surah Ar-Ra'd: 28)",
+        newEntryTitle: "New Daily Entry",
+        newEntrySub: "Express gratitude, supplications, and self-reflection today.",
+        moodLabel: "State of Heart Today",
+        titleLabel: "Entry Title",
+        titlePlaceholder: "E.g., Grateful for health and morning serenity...",
+        contentLabel: "Reflections & Thoughts",
+        contentPlaceholder: "Write what is in your heart, blessings you are grateful for today, or a dua you wish to make...",
+        gratitudeLabel: "3 Things I'm Grateful For",
+        gratitudePlaceholder: "Family, sustenance, faith...",
+        duaLabel: "Special Dua Today",
+        duaPlaceholder: "O Allah, keep my heart steadfast...",
+        saveBtn: "Save Entry",
+        archiveTitle: "Diary Archive & Entries",
+        archiveSub: "Tap any entry to open the full reading view.",
+        searchPlaceholder: "Search title, content, or dua...",
+        quranTitle: "Quran Tadabbur & Verses",
+        quranSub: "Select a Surah and verse to reflect upon and save to your journal.",
+        tabWrite: "Write",
+        tabArchive: "My Diary",
+        tabQuran: "Tadabbur"
+      }
+    };
+
+    // Load Local Cache First
+    function loadLocalEntries() {
       try {
-        const raw = localStorage.getItem(getStorageKey(uid));
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        diaryEntries = raw ? JSON.parse(raw) : [];
       } catch (e) {
-        return [];
+        diaryEntries = [];
+      }
+      renderDiaryList();
+      updateInsights();
+    }
+
+    function saveLocalEntries() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(diaryEntries));
+      } catch (e) {
+        console.warn("Local storage save warning:", e);
       }
     }
 
-    function saveLocalDiaries(list, uid = null) {
-      try {
-        const sorted = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        localStorage.setItem(getStorageKey(uid), JSON.stringify(sorted));
-      } catch (e) {
-        console.error("Local save error:", e);
-      }
-    }
+    // Update Cloud Status UI
+    function setCloudStatus(state, message) {
+      const dot = document.getElementById("cloudDot");
+      const badge = document.getElementById("cloudBadgeText");
+      const detail = document.getElementById("cloudStatusDetail");
+      const modalState = document.getElementById("modalCloudState");
 
-    // Update Sync Status Pill & Diagnostic Banner
-    function updateSyncStatus(state, label, detailMsg = "") {
-      const pill = document.getElementById("syncStatusPill");
-      const dot = document.getElementById("syncDot");
-      const text = document.getElementById("syncText");
-      const diagText = document.getElementById("cloudDiagnosticText");
-      if (!pill || !dot || !text) return;
-
-      text.textContent = label;
-      pill.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-medium border transition hover:opacity-90 ";
-
-      if (state === "online") {
-        pill.className += "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
-        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        if (diagText) diagText.textContent = detailMsg || `☁️ Realtime Cloud Aktif (${diaries.length} rekod disegerakkan)`;
-      } else if (state === "error") {
-        pill.className += "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800";
-        dot.className = "w-2 h-2 rounded-full bg-rose-500";
-        if (diagText) diagText.textContent = detailMsg || `⚠️ Ralat Awan: ${label}. Pastikan Realtime Database diaktifkan di Firebase Console.`;
+      if (state === "active") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+        badge.textContent = "Awan Aktif";
+        if (detail) detail.innerHTML = `<span class="text-emerald-700 font-semibold">☁️ Realtime Cloud Aktif</span> • ${message}`;
+        if (modalState) {
+          modalState.textContent = "Awan Aktif";
+          modalState.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold";
+        }
+      } else if (state === "syncing") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping";
+        badge.textContent = "Menyegerak...";
+        if (detail) detail.textContent = `Status Awan: ${message}`;
       } else {
-        pill.className += "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800";
-        dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
-        if (diagText) diagText.textContent = detailMsg || "📱 Belum log masuk. Sila log masuk Akaun untuk simpan ke Awan.";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        badge.textContent = "Luar Talian";
+        if (detail) detail.innerHTML = `<span class="text-rose-600 font-semibold">⚠️ Mod Tempatan</span> • ${message}`;
+        if (modalState) {
+          modalState.textContent = "Mod Tempatan";
+          modalState.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold";
+        }
       }
     }
 
-    // Subscribe & Merge Realtime Database Data
-    function subscribeUserFirestore(user) {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
+    // Subscribe to Firebase Realtime Database for User
+    function subscribeUserRealtimeDb(user) {
+      if (!db || !user) return;
+      if (activeDbRef) {
+        off(activeDbRef);
       }
-      if (!user || !db) return;
 
-      updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
       const userDiariesRef = ref(db, `users/${user.uid}/diaries`);
+      activeDbRef = userDiariesRef;
 
-      unsubscribeSnapshot = onValue(userDiariesRef, async (snapshot) => {
-        const cloudObj = snapshot.val() || {};
-        const cloudList = [];
-        const cloudIds = new Set();
+      setCloudStatus("syncing", "Menyambung ke Realtime Cloud...");
 
-        Object.keys(cloudObj).forEach((key) => {
-          if (cloudObj[key]) {
-            cloudIds.add(key);
-            cloudList.push({ ...cloudObj[key], id: key, synced: true });
+      onValue(
+        userDiariesRef,
+        async (snapshot) => {
+          const cloudObj = snapshot.val() || {};
+          const cloudList = Object.values(cloudObj);
+
+          // Merge local entries that haven't been pushed yet
+          const cloudMap = new Map(cloudList.map((item) => [item.id, item]));
+          let pushedLocal = false;
+
+          for (const localItem of diaryEntries) {
+            const existing = cloudMap.get(localItem.id);
+            if (!existing || (localItem.updatedAt || 0) > (existing.updatedAt || 0)) {
+              cloudMap.set(localItem.id, localItem);
+              try {
+                await set(ref(db, `users/${user.uid}/diaries/${localItem.id}`), localItem);
+                pushedLocal = true;
+              } catch (writeErr) {
+                console.error("Realtime write sync error:", writeErr);
+              }
+            }
           }
-        });
 
-        // Upload any local-only entries for this account (or guest entries created before login)
-        const userLocal = loadLocalDiaries(user.uid);
-        const guestLocal = loadLocalDiaries(null);
-        const candidates = [...userLocal, ...guestLocal];
-        const unsynced = candidates.filter(item => item && item.id && !cloudIds.has(item.id));
+          diaryEntries = Array.from(cloudMap.values()).sort((a, b) => {
+            return (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
 
-        if (unsynced.length > 0) {
-          try {
-            await Promise.all(
-              unsynced.map(async (item) => {
-                const itemRef = ref(db, `users/${user.uid}/diaries/${item.id}`);
-                await set(itemRef, { ...item, synced: true });
-                cloudList.push({ ...item, synced: true });
-              })
-            );
-          } catch (uploadErr) {
-            console.error("Cloud upload failed:", uploadErr);
-            updateSyncStatus("error", uploadErr.code || "permission-denied", `⚠️ Gagal muat naik ke awan (${uploadErr.code}): ${uploadErr.message}`);
-            return;
-          }
+          saveLocalEntries();
+          renderDiaryList();
+          updateInsights();
+
+          const label = user.email ? user.email : "Akaun Tetamu";
+          setCloudStatus("active", `${diaryEntries.length} rekod di awan (${label})`);
+        },
+        (error) => {
+          console.error("Realtime DB Error:", error);
+          setCloudStatus("error", `Ralat Awan: ${error.code || error.message}`);
         }
-
-        // Clear guest entries once migrated so they don't duplicate
-        if (guestLocal.length > 0 && unsynced.length > 0) {
-          localStorage.removeItem(getStorageKey(null));
-        }
-
-        const mergedMap = new Map();
-        [...userLocal, ...cloudList].forEach(item => {
-          if (item && item.id) mergedMap.set(item.id, item);
-        });
-
-        diaries = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        saveLocalDiaries(diaries, user.uid);
-        renderDiaryList();
-        updateSyncStatus(
-          "online",
-          currentLang === "ms" ? "Awan Aktif" : "Cloud Active",
-          `☁️ Realtime Cloud Aktif • ${cloudList.length} rekod di awan (${user.email})`
-        );
-      }, (error) => {
-        console.error("Realtime DB error:", error);
-        updateSyncStatus("error", error.code || "Ralat Awan", `⚠️ Ralat Realtime DB (${error.code}): Pastikan Realtime Database & Rules sudah aktif.`);
-      });
+      );
     }
+
+    // Manual Cloud Pull / Push Trigger
+    window.manualSyncCloud = async function () {
+      const icon = document.getElementById("syncIcon");
+      if (icon) icon.classList.add("animate-spin");
+
+      try {
+        if (!auth || !auth.currentUser) {
+          showToast("Sila tunggu sambungan akaun atau log masuk.", "info");
+          return;
+        }
+        const uid = auth.currentUser.uid;
+        const userDiariesRef = ref(db, `users/${uid}/diaries`);
+        const snap = await get(userDiariesRef);
+        const cloudObj = snap.val() || {};
+        const cloudMap = new Map(Object.values(cloudObj).map((item) => [item.id, item]));
+
+        for (const item of diaryEntries) {
+          const existing = cloudMap.get(item.id);
+          if (!existing || (item.updatedAt || 0) > (existing.updatedAt || 0)) {
+            cloudMap.set(item.id, item);
+            await set(ref(db, `users/${uid}/diaries/${item.id}`), item);
+          }
+        }
+
+        diaryEntries = Array.from(cloudMap.values()).sort((a, b) => {
+          return (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+        saveLocalEntries();
+        renderDiaryList();
+        updateInsights();
+
+        const label = auth.currentUser.email || "Akaun Tetamu";
+        setCloudStatus("active", `${diaryEntries.length} rekod di awan (${label})`);
+        showToast("Segerak awan berjaya dikemas kini!", "success");
+      } catch (err) {
+        console.error("Manual sync failed:", err);
+        setCloudStatus("error", err.message);
+        showToast("Gagal menyegerak: " + err.message, "error");
+      } finally {
+        if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 500);
+      }
+    };
 
     // Auth State Listener
     if (auth) {
-      onAuthStateChanged(auth, (user) => {
-        currentUser = user;
-        const accountBtnLabel = document.getElementById("accountBtnLabel");
-        const loggedInView = document.getElementById("loggedInView");
-        const authFormView = document.getElementById("authFormView");
-
+      onAuthStateChanged(auth, async (user) => {
         if (user) {
-          const shortName = user.email ? user.email.split("@")[0] : (currentLang === "ms" ? "Pengguna" : "User");
-          accountBtnLabel.textContent = shortName;
-          document.getElementById("profileEmail").textContent = user.email || "Akaun Aktif";
-          document.getElementById("profileUid").textContent = user.uid;
-
-          loggedInView.classList.remove("hidden");
-          authFormView.classList.add("hidden");
-
-          // Immediately display cached diaries for THIS user while Firestore connects
-          diaries = loadLocalDiaries(user.uid);
-          renderDiaryList();
-          subscribeUserFirestore(user);
+          currentUser = user;
+          updateAccountModalUI(user);
+          subscribeUserRealtimeDb(user);
         } else {
-          accountBtnLabel.textContent = currentLang === "ms" ? "Akaun" : "Account";
-          loggedInView.classList.add("hidden");
-          authFormView.classList.remove("hidden");
-
-          diaries = loadLocalDiaries(null);
-          renderDiaryList();
-          updateSyncStatus("syncing", currentLang === "ms" ? "Mod Peranti" : "Device Mode");
+          try {
+            await signInAnonymously(auth);
+          } catch (e) {
+            console.warn("Anonymous sign-in fallback:", e);
+            setCloudStatus("error", "Sila log masuk di menu Akaun");
+          }
         }
       });
     }
 
-    // Force Sync Now (Manual Cloud Sync Trigger)
-    window.forceSyncNow = async function () {
-      if (!currentUser || !db) {
-        showToast(
-          currentLang === "ms"
-            ? "Sila log masuk Akaun terlebih dahulu untuk menyegerakkan ke awan."
-            : "Please sign in to your Account first to sync to the cloud.",
-          "warning"
-        );
-        openAccountModal();
-        return;
+    function updateAccountModalUI(user) {
+      const emailEl = document.getElementById("modalUserEmail");
+      const uidEl = document.getElementById("modalUserUid");
+      const logoutBox = document.getElementById("logoutBox");
+
+      if (user && user.email) {
+        emailEl.textContent = `Emel: ${user.email}`;
+        logoutBox.classList.remove("hidden");
+      } else {
+        emailEl.textContent = "Mod Tetamu (Log masuk emel untuk kongsi antara peranti)";
+        logoutBox.classList.add("hidden");
       }
+      uidEl.textContent = `UID: ${user ? user.uid : "-"}`;
+    }
 
-      updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
-      try {
-        const userDiariesRef = ref(db, `users/${currentUser.uid}/diaries`);
-        const snapshot = await get(userDiariesRef);
-        const cloudObj = snapshot.val() || {};
-        const cloudIds = new Set();
-        const cloudList = [];
-
-        Object.keys(cloudObj).forEach((key) => {
-          if (cloudObj[key]) {
-            cloudIds.add(key);
-            cloudList.push({ ...cloudObj[key], id: key, synced: true });
-          }
-        });
-
-        const localList = loadLocalDiaries(currentUser.uid);
-        const unsynced = localList.filter((item) => item && item.id && !cloudIds.has(item.id));
-
-        if (unsynced.length > 0) {
-          await Promise.all(
-            unsynced.map(async (item) => {
-              const itemRef = ref(db, `users/${currentUser.uid}/diaries/${item.id}`);
-              await set(itemRef, { ...item, synced: true });
-              cloudList.push({ ...item, synced: true });
-            })
-          );
+    // Mood Selection
+    window.selectMood = function (label, icon) {
+      selectedMood = { label, icon };
+      document.querySelectorAll(".mood-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-mood") === label;
+        if (isSelected) {
+          btn.className = "mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-sage-800 text-white border-sage-800 shadow-xs";
+        } else {
+          btn.className = "mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50";
         }
-
-        const mergedMap = new Map();
-        [...localList, ...cloudList].forEach((item) => {
-          if (item && item.id) mergedMap.set(item.id, { ...item, synced: true });
-        });
-
-        diaries = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        saveLocalDiaries(diaries, currentUser.uid);
-        renderDiaryList();
-        updateSyncStatus(
-          "online",
-          currentLang === "ms" ? "Awan Aktif" : "Cloud Active",
-          `☁️ Realtime Cloud Aktif • ${diaries.length} rekod disegerakkan (${currentUser.email})`
-        );
-        showToast(
-          currentLang === "ms"
-            ? `Selesai! ${diaries.length} rekod disegerakkan dengan awan.`
-            : `Done! ${diaries.length} entries synced with cloud.`,
-          "success"
-        );
-      } catch (err) {
-        console.error("Force sync error:", err);
-        updateSyncStatus("error", err.code || "Ralat Awan", `⚠️ Gagal segerak (${err.code}): ${err.message}`);
-        showToast(`Ralat awan: ${err.code || err.message}`, "error");
-      }
-    };
-
-    // Full Translations Dictionary (BM & EN)
-    const translations = {
-      ms: {
-        headerSub: "Diari & Tadabbur Harian",
-        accountBtn: "Akaun",
-        tabWrite: "Tulis Diary",
-        tabList: "Pilih Diary",
-        tabTadabbur: "Tadabbur",
-        dailyReminder: "Peringatan Qalbu",
-        dailyVerse: '"Maka sesungguhnya bersama kesulitan itu ada kemudahan." (Al-Insyirah: 5)',
-        writeTitle: "Catatan Hati Hari Ini",
-        cancelEdit: "Batal Edit",
-        selectMood: "Keadaan Hati (Mood)",
-        moodGrateful: "Bersyukur",
-        moodPeaceful: "Tenang",
-        moodReflective: "Muhasabah",
-        moodSad: "Sedih",
-        moodLonging: "Rindu",
-        moodInspired: "Semangat",
-        titleLabel: "Tajuk Catatan",
-        titlePlaceholder: "Contoh: Nikmat ketenangan selepas Subuh...",
-        contentLabel: "Luahan & Refleksi",
-        contentPlaceholder: "Tuliskan apa yang terbuku di hati, kesyukuran hari ini, atau doa yang ingin dipanjatkan...",
-        gratitudeLabel: "Perkara Disyukuri Hari Ini (Alhamdulillah)",
-        gratitudePlaceholder: "Contoh: Kesihatan yang baik, keluarga, rezeki hari ini...",
-        saveBtn: "Simpan Diary",
-        archiveTitle: "Arkib & Senarai Diari",
-        syncNowBtn: "Segerak Awan",
-        manageAccountLink: "Urus Akaun",
-        searchPlaceholder: "Cari tajuk atau isi diari...",
-        allMoods: "Semua Mood",
-        tadabburTitle: "Ayat Pilihan & Tadabbur",
-        tadabburSub: "Pilih ayat untuk direnungi dan terus jadikan inspirasi catatan diari anda."
-      },
-      en: {
-        headerSub: "Daily Islamic Journal & Reflection",
-        accountBtn: "Account",
-        tabWrite: "Write Diary",
-        tabList: "Select Diary",
-        tabTadabbur: "Tadabbur",
-        dailyReminder: "Heart Reminder",
-        dailyVerse: '"For indeed, with hardship [will be] ease." (Al-Inshirah: 5)',
-        writeTitle: "Today's Heart Reflection",
-        cancelEdit: "Cancel Edit",
-        selectMood: "State of Heart (Mood)",
-        moodGrateful: "Grateful",
-        moodPeaceful: "Peaceful",
-        moodReflective: "Reflective",
-        moodSad: "Sad",
-        moodLonging: "Longing",
-        moodInspired: "Inspired",
-        titleLabel: "Entry Title",
-        titlePlaceholder: "Example: Peaceful morning after Fajr prayer...",
-        contentLabel: "Thoughts & Reflections",
-        contentPlaceholder: "Write what is in your heart, today's gratitude, or a prayer you wish to make...",
-        gratitudeLabel: "Things to Be Grateful For Today (Alhamdulillah)",
-        gratitudePlaceholder: "Example: Good health, family, today's blessings...",
-        saveBtn: "Save Diary",
-        archiveTitle: "Diary Archive & Entries",
-        syncNowBtn: "Sync Cloud",
-        manageAccountLink: "Manage Account",
-        searchPlaceholder: "Search diary title or content...",
-        allMoods: "All Moods",
-        tadabburTitle: "Selected Verses & Tadabbur",
-        tadabburSub: "Choose a verse to reflect upon and turn into your daily journal entry."
-      }
-    };
-
-    window.applyTranslations = function () {
-      const dict = translations[currentLang] || translations.ms;
-      const sub = document.getElementById("headerSubtitle");
-      if (sub) sub.textContent = dict.headerSub;
-
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (key === "accountBtn" && currentUser) return;
-        if (dict[key]) el.textContent = dict[key];
       });
-
-      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-        const key = el.getAttribute("data-i18n-placeholder");
-        if (dict[key]) el.setAttribute("placeholder", dict[key]);
-      });
-
-      const langBtn = document.getElementById("langToggleBtn");
-      if (langBtn) langBtn.textContent = currentLang.toUpperCase();
     };
 
-    window.toggleLanguage = function () {
-      currentLang = currentLang === "ms" ? "en" : "ms";
-      localStorage.setItem("jq_lang", currentLang);
-      applyTranslations();
-      renderTadabburList();
-      renderDiaryList();
+    // Word Counter
+    window.updateWordCount = function () {
+      const text = document.getElementById("entryContent").value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      document.getElementById("wordCountBadge").textContent = `${words} patah perkataan`;
     };
 
-    // Save Diary Entry
+    // Save or Update Diary Entry
     window.saveDiaryEntry = async function () {
-      const titleInput = document.getElementById("diaryTitle");
-      const contentInput = document.getElementById("diaryContent");
-      const gratitudeInput = document.getElementById("diaryGratitude");
-      const editingId = document.getElementById("editingDiaryId").value;
+      const dateVal = document.getElementById("entryDate").value || new Date().toISOString().split("T")[0];
+      const titleVal = document.getElementById("entryTitle").value.trim();
+      const contentVal = document.getElementById("entryContent").value.trim();
+      const gratitudeVal = document.getElementById("entryGratitude").value.trim();
+      const duaVal = document.getElementById("entryDua").value.trim();
 
-      const title = titleInput.value.trim();
-      const content = contentInput.value.trim();
-      const gratitude = gratitudeInput.value.trim();
-
-      if (!title && !content) {
-        showToast("Sila tulis tajuk atau luahan hati terlebih dahulu.", "warning");
+      if (!titleVal && !contentVal) {
+        showToast("Sila tulis sekurang-kurangnya tajuk atau isi catatan.", "error");
         return;
       }
 
-      const now = Date.now();
-      const entryId = editingId || `diary_${now}_${Math.random().toString(36).substring(2, 7)}`;
-      const existing = diaries.find(d => d.id === entryId);
-
-      const entryData = {
+      const entryId = editingEntryId || `entry_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+      const entryObj = {
         id: entryId,
-        title: title || "Catatan Tanpa Tajuk",
-        content: content,
-        gratitude: gratitude,
-        mood: selectedMood,
-        moodEmoji: selectedMoodEmoji,
-        createdAt: existing ? existing.createdAt : now,
-        updatedAt: now,
-        dateString: existing ? existing.dateString : new Date().toLocaleDateString("ms-MY", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        }),
-        synced: false
+        date: dateVal,
+        mood: selectedMood.label,
+        moodIcon: selectedMood.icon,
+        title: titleVal || "Catatan Tanpa Tajuk",
+        content: contentVal,
+        gratitude: gratitudeVal,
+        dua: duaVal,
+        updatedAt: Date.now()
       };
 
-      // 1. Update local state & localStorage immediately
-      if (editingId) {
-        diaries = diaries.map(d => (d.id === editingId ? entryData : d));
+      const idx = diaryEntries.findIndex((e) => e.id === entryId);
+      if (idx > -1) {
+        diaryEntries[idx] = entryObj;
       } else {
-        diaries.unshift(entryData);
+        diaryEntries.unshift(entryObj);
       }
-      saveLocalDiaries(diaries, currentUser ? currentUser.uid : null);
+
+      saveLocalEntries();
       renderDiaryList();
+      updateInsights();
       resetEditor();
 
-      // 2. Push to Realtime Database if logged in
-      if (currentUser && db) {
+      // Sync to Firebase Realtime Database
+      if (db && auth && auth.currentUser) {
         try {
-          const itemRef = ref(db, `users/${currentUser.uid}/diaries/${entryId}`);
-          await set(itemRef, { ...entryData, synced: true });
-          entryData.synced = true;
-          saveLocalDiaries(diaries, currentUser.uid);
-          renderDiaryList();
-          updateSyncStatus("online", "Awan Aktif");
-          showToast("Alhamdulillah, disimpan ke awan & peranti!", "success");
+          await set(ref(db, `users/${auth.currentUser.uid}/diaries/${entryId}`), entryObj);
+          showToast("Catatan disimpan & disegerak ke awan!", "success");
         } catch (err) {
-          console.error("Cloud save error:", err);
-          updateSyncStatus("error", err.code || "Ralat Awan");
-          showToast(`Disimpan di peranti sahaja (${err.code || "Ralat awan"})`, "warning");
+          console.error("Save to cloud failed:", err);
+          showToast("Disimpan di peranti (Gagal muat naik awan).", "info");
         }
       } else {
-        showToast("Disimpan di peranti. Log masuk Akaun untuk segerak ke awan.", "success");
+        showToast("Catatan disimpan di peranti!", "success");
       }
+
+      switchTab("list");
     };
 
-    // Delete Diary Entry (Without blocked browser confirm() dialog)
-    let pendingDeleteId = null;
-    window.deleteDiaryEntry = async function (id) {
-      if (pendingDeleteId !== id) {
-        pendingDeleteId = id;
-        showToast("Tekan ikon tong sampah sekali lagi untuk sahkan padam.", "warning");
-        setTimeout(() => { if (pendingDeleteId === id) pendingDeleteId = null; }, 4000);
-        return;
-      }
-      pendingDeleteId = null;
-      diaries = diaries.filter(d => d.id !== id);
-      saveLocalDiaries(diaries, currentUser ? currentUser.uid : null);
-      renderDiaryList();
-
-      if (currentUser && db) {
-        try {
-          await remove(ref(db, `users/${currentUser.uid}/diaries/${id}`));
-          showToast("Catatan dipadam dari awan & peranti.", "success");
-        } catch (err) {
-          showToast("Dipadam di peranti sahaja.", "warning");
-        }
-      } else {
-        showToast("Catatan dipadam.", "success");
-      }
+    // Reset Editor Form
+    window.resetEditor = function () {
+      editingEntryId = null;
+      document.getElementById("entryTitle").value = "";
+      document.getElementById("entryContent").value = "";
+      document.getElementById("entryGratitude").value = "";
+      document.getElementById("entryDua").value = "";
+      document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("editorHeading").textContent = currentLang === "ms" ? "Catatan Harian Baharu" : "New Daily Entry";
+      document.getElementById("saveBtnLabel").textContent = currentLang === "ms" ? "Simpan Catatan" : "Save Entry";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      selectMood("Bersyukur", "🌿");
+      updateWordCount();
     };
 
-    // Edit Diary Entry
-    window.editDiaryEntry = function (id) {
-      const entry = diaries.find(d => d.id === id);
+    // Edit Existing Entry
+    window.editEntry = function (id) {
+      const entry = diaryEntries.find((e) => e.id === id);
       if (!entry) return;
 
-      document.getElementById("editingDiaryId").value = entry.id;
-      document.getElementById("diaryTitle").value = entry.title;
-      document.getElementById("diaryContent").value = entry.content;
-      document.getElementById("diaryGratitude").value = entry.gratitude || "";
-      selectMood(entry.mood || "Bersyukur", entry.moodEmoji || "🌿");
+      closeReaderModal();
+      editingEntryId = entry.id;
+      document.getElementById("entryDate").value = entry.date || "";
+      document.getElementById("entryTitle").value = entry.title || "";
+      document.getElementById("entryContent").value = entry.content || "";
+      document.getElementById("entryGratitude").value = entry.gratitude || "";
+      document.getElementById("entryDua").value = entry.dua || "";
+      selectMood(entry.mood || "Bersyukur", entry.moodIcon || "🌿");
+      updateWordCount();
+
+      document.getElementById("editorHeading").textContent = "Kemaskini Catatan Diari";
+      document.getElementById("saveBtnLabel").textContent = "Simpan Perubahan";
       document.getElementById("cancelEditBtn").classList.remove("hidden");
+
       switchTab("write");
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.resetEditor = function () {
-      document.getElementById("editingDiaryId").value = "";
-      document.getElementById("diaryTitle").value = "";
-      document.getElementById("diaryContent").value = "";
-      document.getElementById("diaryGratitude").value = "";
-      document.getElementById("cancelEditBtn").classList.add("hidden");
-      selectMood("Bersyukur", "🌿");
+    // Delete Entry
+    window.deleteEntry = async function (id) {
+      diaryEntries = diaryEntries.filter((e) => e.id !== id);
+      saveLocalEntries();
+      renderDiaryList();
+      updateInsights();
+      closeReaderModal();
+
+      if (db && auth && auth.currentUser) {
+        try {
+          await remove(ref(db, `users/${auth.currentUser.uid}/diaries/${id}`));
+        } catch (e) {
+          console.error("Cloud delete error:", e);
+        }
+      }
+      showToast("Catatan telah dipadam.", "info");
     };
 
-    // Render Diary List
+    // Render Diary List Cards
     window.renderDiaryList = function () {
       const container = document.getElementById("diaryListContainer");
-      const badge = document.getElementById("diaryCountBadge");
-      const listInfo = document.getElementById("listSyncInfo");
-      const search = (document.getElementById("searchDiaryInput")?.value || "").toLowerCase();
-      const moodFilter = document.getElementById("filterMoodSelect")?.value || "ALL";
+      const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
+      const moodFilter = document.getElementById("moodFilter")?.value || "ALL";
 
-      if (badge) badge.textContent = diaries.length;
-      if (listInfo) {
-        listInfo.textContent = currentUser
-          ? `Akaun: ${currentUser.email} • ${diaries.length} catatan ditemui`
-          : `Mod Peranti (${diaries.length} catatan) • Log masuk Akaun untuk segerak ke awan`;
-      }
-
-      const filtered = diaries.filter(d => {
-        const matchSearch =
-          (d.title || "").toLowerCase().includes(search) ||
-          (d.content || "").toLowerCase().includes(search) ||
-          (d.gratitude || "").toLowerCase().includes(search);
-        const matchMood = moodFilter === "ALL" || d.mood === moodFilter;
-        return matchSearch && matchMood;
+      const filtered = diaryEntries.filter((item) => {
+        const matchesMood = moodFilter === "ALL" || item.mood === moodFilter;
+        const matchesQuery =
+          !query ||
+          (item.title || "").toLowerCase().includes(query) ||
+          (item.content || "").toLowerCase().includes(query) ||
+          (item.dua || "").toLowerCase().includes(query);
+        return matchesMood && matchesQuery;
       });
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-white dark:bg-darkCard rounded-2xl p-10 text-center border border-stone-200/80 dark:border-darkBorder">
-            <p class="text-3xl mb-2">📖</p>
-            <p class="font-editorial text-xl font-bold text-emeraldDeep dark:text-goldAccent">Belum Ada Catatan</p>
-            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Mulakan menulis refleksi hati anda di tab Tulis Diary.</p>
+          <div class="bg-white rounded-3xl border border-dashed border-sage-300 p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-700 mx-auto flex items-center justify-center">
+              <i data-lucide="book-open" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif font-semibold text-base text-sage-900">Tiada Catatan Ditemui</h3>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">Mulakan langkah pertama dengan menulis rasa syukur atau tadabbur hari ini.</p>
+            <button onclick="switchTab('write')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-800 text-white text-xs font-semibold">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Tulis Diari Pertama</span>
+            </button>
           </div>
         `;
+        if (window.lucide) lucide.createIcons();
         return;
       }
 
-      container.innerHTML = filtered.map(d => `
-        <article class="bg-white dark:bg-darkCard rounded-2xl p-5 border border-stone-200/80 dark:border-darkBorder shadow-sm hover:border-goldAccent/60 transition space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-goldSoft text-emeraldDeep">${d.moodEmoji || "🌿"} ${d.mood || "Bersyukur"}</span>
-                <span class="text-[11px] text-stone-400">${d.dateString || ""}</span>
-                ${d.synced
-                  ? '<span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">☁️ Awan</span>'
-                  : '<span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium">📱 Peranti</span>'
-                }
+      container.innerHTML = filtered
+        .map((item) => {
+          const safeTitle = escapeHtml(item.title || "Catatan Tanpa Tajuk");
+          const safeContent = escapeHtml(item.content || "");
+          const safeDate = formatDisplayDate(item.date);
+          return `
+            <article onclick="openReaderModal('${item.id}')" class="group cursor-pointer bg-white hover:bg-sage-50/40 rounded-3xl p-5 border border-sage-200/80 shadow-2xs hover:shadow-sm transition space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-parchment text-sage-900 text-[11px] font-semibold">
+                  <span>${item.moodIcon || "🌿"}</span>
+                  <span>${escapeHtml(item.mood || "Bersyukur")}</span>
+                </span>
+                <span class="text-[11px] font-medium text-slate-400">${safeDate}</span>
               </div>
-              <h3 class="font-editorial text-xl font-bold text-emeraldDeep dark:text-goldAccent mt-1.5">${escapeHtml(d.title)}</h3>
-            </div>
-            <div class="flex items-center gap-1">
-              <button onclick="editDiaryEntry('${d.id}')" title="Edit" class="p-1.5 rounded-lg text-stone-500 hover:text-emeraldDeep hover:bg-stone-100 dark:hover:bg-darkBg">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
-              </button>
-              <button onclick="deleteDiaryEntry('${d.id}')" title="Padam" class="p-1.5 rounded-lg text-stone-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-darkBg">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
+              <h3 class="font-serif font-semibold text-base text-sage-900 group-hover:text-sage-700 transition line-clamp-1">${safeTitle}</h3>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${safeContent}</p>
+              ${
+                item.dua
+                  ? `<div class="pt-1 flex items-center gap-1.5 text-[11px] text-gold-600 font-medium truncate">
+                      <span>🤲</span><span class="truncate">${escapeHtml(item.dua)}</span>
+                    </div>`
+                  : ""
+              }
+            </article>
+          `;
+        })
+        .join("");
 
-          <p class="text-sm text-stone-700 dark:text-stone-200 whitespace-pre-line leading-relaxed">${escapeHtml(d.content)}</p>
-
-          ${d.gratitude ? `
-            <div class="pt-2.5 border-t border-stone-100 dark:border-darkBorder flex items-start gap-2 text-xs text-emeraldDeep dark:text-goldAccent">
-              <span class="font-bold">Alhamdulillah:</span>
-              <span class="text-stone-600 dark:text-stone-300">${escapeHtml(d.gratitude)}</span>
-            </div>
-          ` : ""}
-        </article>
-      `).join("");
-
-      if (window.lucide) window.lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     };
 
-    // Auth Modal & Submission
-    window.openAccountModal = function () {
-      const rememberedEmail = localStorage.getItem("jq_remembered_email");
-      if (rememberedEmail && !document.getElementById("authEmail").value) {
-        document.getElementById("authEmail").value = rememberedEmail;
+    // Update Insights Dashboard
+    function updateInsights() {
+      const totalEl = document.getElementById("statTotalEntries");
+      const topMoodEl = document.getElementById("statTopMood");
+      const topMoodNameEl = document.getElementById("statTopMoodName");
+      const tadabburEl = document.getElementById("statTadabburCount");
+
+      if (totalEl) totalEl.textContent = diaryEntries.length;
+
+      const tadabburCount = diaryEntries.filter(
+        (e) => (e.title || "").toLowerCase().includes("tadabbur") || (e.content || "").includes("Surah ")
+      ).length;
+      if (tadabburEl) tadabburEl.textContent = tadabburCount;
+
+      if (diaryEntries.length > 0) {
+        const counts = {};
+        const icons = {};
+        diaryEntries.forEach((e) => {
+          const m = e.mood || "Bersyukur";
+          counts[m] = (counts[m] || 0) + 1;
+          icons[m] = e.moodIcon || "🌿";
+        });
+        const topMood = Object.keys(counts).reduce((a, b) => (counts[a] >= counts[b] ? a : b));
+        if (topMoodEl) topMoodEl.textContent = icons[topMood] || "🌿";
+        if (topMoodNameEl) topMoodNameEl.textContent = topMood;
       }
+    }
+
+    // Full Diary Reader Modal
+    window.openReaderModal = function (id) {
+      const item = diaryEntries.find((e) => e.id === id);
+      if (!item) return;
+
+      document.getElementById("readerMoodBadge").textContent = `${item.moodIcon || "🌿"} ${item.mood || "Bersyukur"}`;
+      document.getElementById("readerDateText").textContent = formatDisplayDate(item.date);
+      document.getElementById("readerTitle").textContent = item.title || "Catatan Tanpa Tajuk";
+      document.getElementById("readerContent").textContent = item.content || "";
+
+      const gratBox = document.getElementById("readerGratitudeBox");
+      const duaBox = document.getElementById("readerDuaBox");
+
+      if (item.gratitude) {
+        gratBox.classList.remove("hidden");
+        document.getElementById("readerGratitudeText").textContent = item.gratitude;
+      } else {
+        gratBox.classList.add("hidden");
+      }
+
+      if (item.dua) {
+        duaBox.classList.remove("hidden");
+        document.getElementById("readerDuaText").textContent = item.dua;
+      } else {
+        duaBox.classList.add("hidden");
+      }
+
+      document.getElementById("readerEditBtn").onclick = () => editEntry(item.id);
+      document.getElementById("readerDeleteBtn").onclick = () => deleteEntry(item.id);
+      document.getElementById("readerCopyBtn").onclick = () => {
+        const shareText = `${item.title}\n(${formatDisplayDate(item.date)})\n\n${item.content}${item.dua ? `\n\nDoa: ${item.dua}` : ""}`;
+        navigator.clipboard.writeText(shareText);
+        showToast("Catatan disalin ke papan keratan!", "success");
+      };
+
+      document.getElementById("readerModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeReaderModal = function () {
+      document.getElementById("readerModal").classList.add("hidden");
+    };
+
+    // Quran Tadabbur API Fetcher (Al-Quran Cloud)
+    const surahMeta = {
+      "1": { name: "Al-Fatihah", max: 7 },
+      "2": { name: "Al-Baqarah", max: 286 },
+      "18": { name: "Al-Kahfi", max: 110 },
+      "36": { name: "Ya-Sin", max: 83 },
+      "55": { name: "Ar-Rahman", max: 78 },
+      "56": { name: "Al-Waqi'ah", max: 96 },
+      "67": { name: "Al-Mulk", max: 30 },
+      "93": { name: "Ad-Dhuha", max: 11 },
+      "94": { name: "Al-Insyirah", max: 8 },
+      "112": { name: "Al-Ikhlas", max: 4 }
+    };
+
+    window.onSurahChange = function () {
+      const surahId = document.getElementById("surahSelect").value;
+      const ayahInput = document.getElementById("ayahNumberInput");
+      ayahInput.max = surahMeta[surahId]?.max || 286;
+      ayahInput.value = 1;
+      fetchQuranVerse();
+    };
+
+    window.fetchQuranVerse = async function () {
+      const surahId = document.getElementById("surahSelect").value;
+      const ayahNum = document.getElementById("ayahNumberInput").value || 1;
+      const arabicEl = document.getElementById("verseArabicText");
+      const transEl = document.getElementById("verseTranslationText");
+      const refEl = document.getElementById("verseRefLabel");
+
+      arabicEl.textContent = "Memuatkan ayat...";
+      transEl.textContent = "Sedang mendapatkan terjemahan...";
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surahId}:${ayahNum}/editions/quran-uthmani,ms.basmeih`);
+        const json = await res.json();
+        if (json.code === 200 && json.data && json.data.length >= 2) {
+          const surahName = surahMeta[surahId]?.name || json.data[0].surah.englishName;
+          refEl.textContent = `Surah ${surahName} : Ayat ${ayahNum}`;
+          arabicEl.textContent = json.data[0].text;
+          transEl.textContent = `“${json.data[1].text}”`;
+        } else {
+          throw new Error("Ayat tidak ditemui");
+        }
+      } catch (err) {
+        arabicEl.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+        transEl.textContent = "Gagal memuatkan ayat. Sila pastikan sambungan internet aktif atau nombor ayat sah.";
+      }
+    };
+
+    window.copyVerseToDiary = function () {
+      const refText = document.getElementById("verseRefLabel").textContent;
+      const arabicText = document.getElementById("verseArabicText").textContent;
+      const transText = document.getElementById("verseTranslationText").textContent;
+
+      resetEditor();
+      document.getElementById("entryTitle").value = `Tadabbur ${refText}`;
+      document.getElementById("entryContent").value = `${arabicText}\n\n${transText}\n\nRefleksi & Pengajaran Hati:\n`;
+      selectMood("Muhasabah", "🌙");
+      updateWordCount();
+      switchTab("write");
+      showToast("Ayat dimasukkan ke ruangan tulis!", "success");
+    };
+
+    // Account Modal & Email Auth
+    window.openAccountModal = function () {
       document.getElementById("accountModal").classList.remove("hidden");
-      if (window.lucide) window.lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     };
 
     window.closeAccountModal = function () {
       document.getElementById("accountModal").classList.add("hidden");
     };
 
-    window.switchAuthMode = function (mode) {
-      authMode = mode;
-      const loginTab = document.getElementById("authTabLogin");
-      const regTab = document.getElementById("authTabRegister");
-      const submitBtn = document.getElementById("authSubmitBtn");
-
-      if (mode === "login") {
-        loginTab.className = "py-2 rounded-lg text-xs font-semibold bg-white dark:bg-darkCard text-emeraldDeep dark:text-goldAccent shadow-sm";
-        regTab.className = "py-2 rounded-lg text-xs font-semibold text-stone-500";
-        submitBtn.textContent = "Log Masuk & Segerak";
-      } else {
-        regTab.className = "py-2 rounded-lg text-xs font-semibold bg-white dark:bg-darkCard text-emeraldDeep dark:text-goldAccent shadow-sm";
-        loginTab.className = "py-2 rounded-lg text-xs font-semibold text-stone-500";
-        submitBtn.textContent = "Daftar Akaun Baru";
-      }
+    window.setAuthMode = function (mode) {
+      authActionMode = mode;
     };
 
-    window.handleAuthSubmit = async function (e) {
-      e.preventDefault();
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const rememberMe = document.getElementById("rememberMeCheckbox").checked;
-      const submitBtn = document.getElementById("authSubmitBtn");
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Memproses...";
+    window.handleAuthSubmit = async function (event) {
+      event.preventDefault();
+      if (!auth) {
+        showToast("Perkhidmatan Firebase belum sedia.", "error");
+        return;
+      }
+      const email = document.getElementById("authEmailInput").value.trim();
+      const password = document.getElementById("authPassInput").value;
 
       try {
-        await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-        if (rememberMe) {
-          localStorage.setItem("jq_remembered_email", email);
-        } else {
-          localStorage.removeItem("jq_remembered_email");
-        }
-
-        if (authMode === "login") {
-          await signInWithEmailAndPassword(auth, email, password);
-          showToast("Berjaya log masuk! Menyegerakkan diari...", "success");
-        } else {
+        if (authActionMode === "register") {
           await createUserWithEmailAndPassword(auth, email, password);
-          showToast("Akaun berjaya didaftarkan!", "success");
+          showToast("Akaun berjaya didaftarkan & disegerak!", "success");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast("Berjaya log masuk! Menyegerak diari...", "success");
         }
         closeAccountModal();
       } catch (err) {
         console.error("Auth error:", err);
-        let msg = err.message;
-        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
-          msg = "Emel atau kata laluan tidak tepat (atau akaun belum didaftarkan).";
-        } else if (err.code === "auth/email-already-in-use") {
-          msg = "Emel ini sudah didaftarkan. Sila pilih tab Log Masuk.";
-        } else if (err.code === "auth/unauthorized-domain") {
-          msg = "Domain ini belum dibenarkan di Firebase Console > Authentication > Authorized domains.";
-        }
-        showToast(msg, "error");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = authMode === "login" ? "Log Masuk & Segerak" : "Daftar Akaun Baru";
+        showToast(`Ralat Akaun: ${err.code || err.message}`, "error");
       }
     };
 
     window.handleLogout = async function () {
+      if (!auth) return;
       try {
         await signOut(auth);
+        showToast("Telah log keluar daripada akaun emel.", "info");
         closeAccountModal();
-        showToast("Anda telah log keluar.", "success");
-      } catch (err) {
-        showToast("Gagal log keluar: " + err.message, "error");
+      } catch (e) {
+        showToast("Gagal log keluar.", "error");
       }
     };
 
-    // Backup Export & Import
+    // Export & Import JSON Backup
     window.exportBackupJson = function () {
-      const dataStr = JSON.stringify(diaries, null, 2);
+      const dataStr = JSON.stringify(diaryEntries, null, 2);
       const blob = new Blob([dataStr], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `jurnal-qalbu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `jurnal-qalbu-backup-${new Date().toISOString().split("T")[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Fail sandaran berjaya dimuat turun!", "success");
+      showToast("Fail sandaran (.json) berjaya dimuat turun!", "success");
     };
 
     window.importBackupJson = function (event) {
-      const file = event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
           const imported = JSON.parse(e.target.result);
           if (!Array.isArray(imported)) throw new Error("Format tidak sah");
-          const map = new Map();
-          [...diaries, ...imported].forEach(item => {
-            if (item && item.id) map.set(item.id, item);
-          });
-          diaries = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          saveLocalDiaries(diaries, currentUser ? currentUser.uid : null);
+          const map = new Map(diaryEntries.map((item) => [item.id, item]));
+          for (const item of imported) {
+            if (item && item.id) {
+              map.set(item.id, item);
+              if (db && auth && auth.currentUser) {
+                await set(ref(db, `users/${auth.currentUser.uid}/diaries/${item.id}`), item);
+              }
+            }
+          }
+          diaryEntries = Array.from(map.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+          saveLocalEntries();
           renderDiaryList();
-          if (currentUser) await window.forceSyncNow();
-          showToast(`${imported.length} catatan berjaya dipulihkan!`, "success");
+          updateInsights();
+          showToast(`${imported.length} rekod berjaya dipulihkan!`, "success");
+          closeAccountModal();
         } catch (err) {
           showToast("Gagal membaca fail sandaran.", "error");
         }
@@ -1093,122 +1277,147 @@
       reader.readAsText(file);
     };
 
-    // UI Helpers
+    // Bottom Navigation Tab Switcher
     window.switchTab = function (tabName) {
-      ["write", "list", "tadabbur"].forEach(name => {
-        const sec = document.getElementById(`section-${name}`);
-        const btn = document.getElementById(`tab-${name}`);
-        if (name === tabName) {
-          sec.classList.remove("hidden");
-          btn.className = "tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-emeraldDeep text-white shadow-sm transition";
+      const sections = ["write", "list", "quran"];
+      sections.forEach((sec) => {
+        const el = document.getElementById(`section-${sec}`);
+        const navBtn = document.getElementById(`nav-${sec}`);
+        const pill = navBtn?.querySelector(".nav-pill");
+
+        if (sec === tabName) {
+          el.classList.remove("hidden");
+          navBtn.classList.remove("text-slate-500", "font-medium");
+          navBtn.classList.add("text-sage-800", "font-semibold");
+          if (pill) {
+            pill.classList.remove("bg-transparent");
+            pill.classList.add("bg-sage-800", "text-white");
+          }
         } else {
-          sec.classList.add("hidden");
-          btn.className = "tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-white dark:bg-darkCard text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-darkBorder transition";
+          el.classList.add("hidden");
+          navBtn.classList.add("text-slate-500", "font-medium");
+          navBtn.classList.remove("text-sage-800", "font-semibold");
+          if (pill) {
+            pill.classList.add("bg-transparent");
+            pill.classList.remove("bg-sage-800", "text-white");
+          }
         }
       });
-      if (tabName === "list") renderDiaryList();
-    };
 
-    window.selectMood = function (mood, emoji) {
-      selectedMood = mood;
-      selectedMoodEmoji = emoji;
-      document.querySelectorAll(".mood-btn").forEach(btn => {
-        if (btn.dataset.mood === mood) {
-          btn.className = "mood-btn active flex flex-col items-center gap-1 p-2.5 rounded-xl border-2 border-emeraldDeep bg-emeraldDeep/5 dark:bg-emeraldDeep/20 text-xs font-semibold transition";
-        } else {
-          btn.className = "mood-btn flex flex-col items-center gap-1 p-2.5 rounded-xl border border-stone-200 dark:border-darkBorder text-xs font-medium hover:border-goldAccent transition";
-        }
-      });
-    };
-
-    window.applyThemeClass = function () {
-      const savedTheme = localStorage.getItem("jq_theme");
-      const icon = document.getElementById("themeIcon");
-      if (savedTheme === "dark") {
-        document.documentElement.classList.add("dark");
-        if (icon) icon.setAttribute("data-lucide", "sun");
-      } else {
-        document.documentElement.classList.remove("dark");
-        if (icon) icon.setAttribute("data-lucide", "moon");
+      if (tabName === "list") {
+        renderDiaryList();
+        updateInsights();
       }
-      if (window.lucide) window.lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
     };
 
-    window.toggleTheme = function () {
-      const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("jq_theme", isDark ? "dark" : "light");
-      applyThemeClass();
+    // Language Toggle & Translations
+    window.toggleLanguage = function () {
+      currentLang = currentLang === "ms" ? "en" : "ms";
+      localStorage.setItem("jurnal_qalbu_lang", currentLang);
+      applyTranslations();
     };
 
-    function renderTadabburList() {
-      const list = document.getElementById("tadabburList");
-      if (!list) return;
-      list.innerHTML = tadabburVerses.map((v, idx) => `
-        <div class="p-4 rounded-xl bg-cream/70 dark:bg-darkBg border border-stone-200/80 dark:border-darkBorder space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emeraldDeep dark:text-goldAccent">${v.surah}</span>
-            <button onclick="useVerseInDiary(${idx})" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emeraldDeep text-white hover:bg-emeraldLight transition">
-              + Jadikan Diari
-            </button>
-          </div>
-          <p class="font-quran text-right text-xl text-emeraldDeep dark:text-goldAccent" dir="rtl">${v.arabic}</p>
-          <p class="text-sm italic text-stone-700 dark:text-stone-200">"${currentLang === "ms" ? v.ms : v.en}"</p>
-          <p class="text-xs text-stone-500 dark:text-stone-400 pt-1 border-t border-stone-200/60 dark:border-darkBorder">${v.reflection}</p>
-        </div>
-      `).join("");
+    function applyTranslations() {
+      const dict = translations[currentLang] || translations.ms;
+      const langBtn = document.getElementById("langToggleBtn");
+      if (langBtn) langBtn.textContent = currentLang === "ms" ? "BM" : "EN";
+
+      const sub = document.getElementById("headerSubtitle");
+      if (sub && dict.headerSub) sub.textContent = dict.headerSub;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.setAttribute("placeholder", dict[key]);
+      });
     }
 
-    window.useVerseInDiary = function (idx) {
-      const v = tadabburVerses[idx];
-      document.getElementById("diaryTitle").value = `Tadabbur ${v.surah}`;
-      document.getElementById("diaryContent").value = `"${v.ms}" (${v.surah})\n\nRefleksi saya hari ini:\n`;
-      switchTab("write");
+    // Native PWA Install Prompt Handler
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) {
+        btn.classList.remove("hidden");
+        btn.classList.add("inline-flex");
+      }
+    });
+
+    window.triggerInstallApp = async function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("installAppBtn").classList.add("hidden");
+      }
+      deferredInstallPrompt = null;
     };
 
-    function showToast(message, type = "success") {
-      const container = document.getElementById("toastContainer");
-      const toast = document.createElement("div");
-      const bg =
-        type === "error"
-          ? "bg-rose-600 text-white"
-          : type === "warning"
-          ? "bg-amber-600 text-white"
-          : "bg-emeraldDeep text-white border border-goldAccent/40";
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium ${bg} animate-fade`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 4500);
-    }
-
+    // Helper Utilities
     function escapeHtml(str) {
-      if (!str) return "";
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    // Startup Initialization
-    document.addEventListener("DOMContentLoaded", () => {
-      applyThemeClass();
-      applyTranslations();
-      document.getElementById("todayDateDisplay").textContent = new Date().toLocaleDateString(
-        currentLang === "ms" ? "ms-MY" : "en-US",
-        {
-          weekday: "long",
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return "";
+      try {
+        const d = new Date(dateStr + "T00:00:00");
+        return d.toLocaleDateString(currentLang === "ms" ? "ms-MY" : "en-US", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    window.showToast = function (message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colors =
+        type === "success"
+          ? "bg-sage-900 text-white border-gold-500/40"
+          : type === "error"
+          ? "bg-rose-700 text-white border-rose-400"
+          : "bg-slate-800 text-white border-slate-600";
+      toast.className = `px-4 py-2.5 rounded-2xl shadow-lg border text-xs font-semibold animate-fade ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    };
+
+    // Initialize App on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
+      try {
+        const hijri = new Intl.DateTimeFormat("ms-MY-u-ca-islamic", {
           day: "numeric",
           month: "long",
           year: "numeric"
-        }
-      );
+        }).format(new Date());
+        document.getElementById("hijriDateDisplay").textContent = hijri;
+      } catch (e) {
+        document.getElementById("hijriDateDisplay").textContent = "";
+      }
 
-      // Immediately render local diaries on startup
-      diaries = loadLocalDiaries(null);
-      renderDiaryList();
-      renderTadabburList();
-
-      if (window.lucide) window.lucide.createIcons();
+      loadLocalEntries();
+      applyTranslations();
+      if (window.lucide) lucide.createIcons();
     });
   </script>
 </body>

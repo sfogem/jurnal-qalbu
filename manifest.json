@@ -1,16 +1,28 @@
 {
-     "id": "/jurnal-qalbu-app",
-     "name": "Jurnal Qalbu",
-     "short_name": "Jurnal Qalbu",
-     "start_url": "/",
-     "display": "standalone",
-     "background_color": "#FAF8F5",
-     "theme_color": "#2F4F4F",
-     "icons": [
-       {
-         "src": "https://placehold.co/512x512/2F4F4F/D4B475.png?text=JQ",
-         "sizes": "512x512",
-         "type": "image/png"
-       }
-     ]
-   }
+"id": "./jurnal-qalbu-app",
+"name": "Jurnal Qalbu — Diari & Tadabbur",
+"short_name": "Jurnal Qalbu",
+"description": "Ruang Menulis Diari Harian & Tadabbur Al-Quran",
+"lang": "ms",
+"dir": "ltr",
+"start_url": "./",
+"scope": "./",
+"display": "standalone",
+"orientation": "portrait",
+"background_color": "#FAF8F5",
+"theme_color": "#2F4F4F",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232F4F4F'/%3E%3Cpath d='M320 128a128 128 0 1 0 96 212.5A112 112 0 1 1 320 128z' fill='%23D4B475'/%3E%3Ccircle cx='356' cy='180' r='16' fill='%23D4B475'/%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232F4F4F'/%3E%3Cpath d='M320 128a128 128 0 1 0 96 212.5A112 112 0 1 1 320 128z' fill='%23D4B475'/%3E%3Ccircle cx='356' cy='180' r='16' fill='%23D4B475'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "maskable"
+}
+]
+}
