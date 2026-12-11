@@ -124,7 +124,6 @@
       animation: slideUpModal 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -156,7 +155,7 @@
 
       <!-- Right Action Controls -->
       <div class="flex items-center gap-2">
-        <!-- Install PWA App Button (shown when installable) -->
+        <!-- Install PWA App Button -->
         <button id="installAppBtn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500 text-white text-xs font-semibold shadow-sm hover:bg-gold-600 active:scale-95 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span>Pasang App</span>
@@ -591,7 +590,6 @@
       off
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // Firebase Configuration with Realtime Database URL
     const firebaseConfig = {
       apiKey: "AIzaSyA-placeholder-diary59ee9",
       authDomain: "diary-59ee9.firebaseapp.com",
@@ -617,7 +615,6 @@
       console.error("Firebase init error:", err);
     }
 
-    // Application State
     const LOCAL_STORAGE_KEY = "jurnal_qalbu_entries_v2";
     let diaryEntries = [];
     let selectedMood = { label: "Bersyukur", icon: "🌿" };
@@ -677,7 +674,6 @@
       }
     };
 
-    // Load Local Cache First
     function loadLocalEntries() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -697,7 +693,6 @@
       }
     }
 
-    // Update Cloud Status UI
     function setCloudStatus(state, message) {
       const dot = document.getElementById("cloudDot");
       const badge = document.getElementById("cloudBadgeText");
@@ -727,7 +722,6 @@
       }
     }
 
-    // Subscribe to Firebase Realtime Database for User
     function subscribeUserRealtimeDb(user) {
       if (!db || !user) return;
       if (activeDbRef) {
@@ -745,9 +739,7 @@
           const cloudObj = snapshot.val() || {};
           const cloudList = Object.values(cloudObj);
 
-          // Merge local entries that haven't been pushed yet
           const cloudMap = new Map(cloudList.map((item) => [item.id, item]));
-          let pushedLocal = false;
 
           for (const localItem of diaryEntries) {
             const existing = cloudMap.get(localItem.id);
@@ -755,7 +747,6 @@
               cloudMap.set(localItem.id, localItem);
               try {
                 await set(ref(db, `users/${user.uid}/diaries/${localItem.id}`), localItem);
-                pushedLocal = true;
               } catch (writeErr) {
                 console.error("Realtime write sync error:", writeErr);
               }
@@ -780,7 +771,6 @@
       );
     }
 
-    // Manual Cloud Pull / Push Trigger
     window.manualSyncCloud = async function () {
       const icon = document.getElementById("syncIcon");
       if (icon) icon.classList.add("animate-spin");
@@ -823,7 +813,6 @@
       }
     };
 
-    // Auth State Listener
     if (auth) {
       onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -856,7 +845,6 @@
       uidEl.textContent = `UID: ${user ? user.uid : "-"}`;
     }
 
-    // Mood Selection
     window.selectMood = function (label, icon) {
       selectedMood = { label, icon };
       document.querySelectorAll(".mood-btn").forEach((btn) => {
@@ -869,14 +857,12 @@
       });
     };
 
-    // Word Counter
     window.updateWordCount = function () {
       const text = document.getElementById("entryContent").value.trim();
       const words = text ? text.split(/\s+/).length : 0;
       document.getElementById("wordCountBadge").textContent = `${words} patah perkataan`;
     };
 
-    // Save or Update Diary Entry
     window.saveDiaryEntry = async function () {
       const dateVal = document.getElementById("entryDate").value || new Date().toISOString().split("T")[0];
       const titleVal = document.getElementById("entryTitle").value.trim();
@@ -914,7 +900,6 @@
       updateInsights();
       resetEditor();
 
-      // Sync to Firebase Realtime Database
       if (db && auth && auth.currentUser) {
         try {
           await set(ref(db, `users/${auth.currentUser.uid}/diaries/${entryId}`), entryObj);
@@ -930,7 +915,6 @@
       switchTab("list");
     };
 
-    // Reset Editor Form
     window.resetEditor = function () {
       editingEntryId = null;
       document.getElementById("entryTitle").value = "";
@@ -945,7 +929,6 @@
       updateWordCount();
     };
 
-    // Edit Existing Entry
     window.editEntry = function (id) {
       const entry = diaryEntries.find((e) => e.id === id);
       if (!entry) return;
@@ -968,7 +951,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // Delete Entry
     window.deleteEntry = async function (id) {
       diaryEntries = diaryEntries.filter((e) => e.id !== id);
       saveLocalEntries();
@@ -986,7 +968,6 @@
       showToast("Catatan telah dipadam.", "info");
     };
 
-    // Render Diary List Cards
     window.renderDiaryList = function () {
       const container = document.getElementById("diaryListContainer");
       const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
@@ -1051,7 +1032,6 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // Update Insights Dashboard
     function updateInsights() {
       const totalEl = document.getElementById("statTotalEntries");
       const topMoodEl = document.getElementById("statTopMood");
@@ -1079,7 +1059,6 @@
       }
     }
 
-    // Full Diary Reader Modal
     window.openReaderModal = function (id) {
       const item = diaryEntries.find((e) => e.id === id);
       if (!item) return;
@@ -1122,7 +1101,6 @@
       document.getElementById("readerModal").classList.add("hidden");
     };
 
-    // Quran Tadabbur API Fetcher (Al-Quran Cloud)
     const surahMeta = {
       "1": { name: "Al-Fatihah", max: 7 },
       "2": { name: "Al-Baqarah", max: 286 },
@@ -1185,7 +1163,6 @@
       showToast("Ayat dimasukkan ke ruangan tulis!", "success");
     };
 
-    // Account Modal & Email Auth
     window.openAccountModal = function () {
       document.getElementById("accountModal").classList.remove("hidden");
       if (window.lucide) lucide.createIcons();
@@ -1234,7 +1211,6 @@
       }
     };
 
-    // Export & Import JSON Backup
     window.exportBackupJson = function () {
       const dataStr = JSON.stringify(diaryEntries, null, 2);
       const blob = new Blob([dataStr], { type: "application/json" });
@@ -1277,7 +1253,6 @@
       reader.readAsText(file);
     };
 
-    // Bottom Navigation Tab Switcher
     window.switchTab = function (tabName) {
       const sections = ["write", "list", "quran"];
       sections.forEach((sec) => {
@@ -1311,7 +1286,6 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // Language Toggle & Translations
     window.toggleLanguage = function () {
       currentLang = currentLang === "ms" ? "en" : "ms";
       localStorage.setItem("jurnal_qalbu_lang", currentLang);
@@ -1359,7 +1333,6 @@
       deferredInstallPrompt = null;
     };
 
-    // Helper Utilities
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1401,8 +1374,12 @@
       }, 2800);
     };
 
-    // Initialize App on Load
+    // Register Service Worker & Initialize App
     window.addEventListener("DOMContentLoaded", () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW reg:", err));
+      }
+
       document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
       try {
         const hijri = new Intl.DateTimeFormat("ms-MY-u-ca-islamic", {
