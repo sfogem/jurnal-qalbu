@@ -394,19 +394,19 @@
       browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      initializeFirestore,
-      collection,
-      doc,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      getDocsFromServer
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+      getDatabase,
+      ref,
+      set,
+      remove,
+      onValue,
+      get
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
     // Firebase Configuration (Project: diary-59ee9)
     const firebaseConfig = {
       apiKey: "AIzaSyDi-RuWLl8hgyNVLMpYi2S0ja7qUBIXdOQ",
       authDomain: "diary-59ee9.firebaseapp.com",
+      databaseURL: "https://diary-59ee9-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "diary-59ee9",
       storageBucket: "diary-59ee9.firebasestorage.app",
       messagingSenderId: "720407703073",
@@ -456,14 +456,11 @@
       }
     ];
 
-    // Initialize Firebase safely with Long Polling for fast, reliable sync across Brave/mobile networks
+    // Initialize Firebase safely with Realtime Database (ultra-fast & reliable)
     try {
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
-      db = initializeFirestore(app, {
-        experimentalForceLongPolling: true,
-        useFetchStreams: false
-      });
+      db = getDatabase(app);
     } catch (err) {
       console.error("Firebase init error:", err);
       updateSyncStatus("error", "Ralat Init");
@@ -507,11 +504,11 @@
       if (state === "online") {
         pill.className += "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800";
         dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        if (diagText) diagText.textContent = detailMsg || `☁️ Awan Firebase Aktif (${diaries.length} rekod disegerakkan)`;
+        if (diagText) diagText.textContent = detailMsg || `☁️ Realtime Cloud Aktif (${diaries.length} rekod disegerakkan)`;
       } else if (state === "error") {
         pill.className += "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800";
         dot.className = "w-2 h-2 rounded-full bg-rose-500";
-        if (diagText) diagText.textContent = detailMsg || `⚠️ Ralat Awan: ${label}. Semak Firestore Rules di Firebase Console.`;
+        if (diagText) diagText.textContent = detailMsg || `⚠️ Ralat Awan: ${label}. Pastikan Realtime Database diaktifkan di Firebase Console.`;
       } else {
         pill.className += "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800";
         dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
@@ -519,7 +516,7 @@
       }
     }
 
-    // Subscribe & Merge Firestore Data
+    // Subscribe & Merge Realtime Database Data
     function subscribeUserFirestore(user) {
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
@@ -528,16 +525,18 @@
       if (!user || !db) return;
 
       updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
-      const colRef = collection(db, "users", user.uid, "diaries");
+      const userDiariesRef = ref(db, `users/${user.uid}/diaries`);
 
-      unsubscribeSnapshot = onSnapshot(colRef, async (snapshot) => {
+      unsubscribeSnapshot = onValue(userDiariesRef, async (snapshot) => {
+        const cloudObj = snapshot.val() || {};
         const cloudList = [];
         const cloudIds = new Set();
 
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          cloudIds.add(docSnap.id);
-          cloudList.push({ ...data, id: docSnap.id, synced: true });
+        Object.keys(cloudObj).forEach((key) => {
+          if (cloudObj[key]) {
+            cloudIds.add(key);
+            cloudList.push({ ...cloudObj[key], id: key, synced: true });
+          }
         });
 
         // Upload any local-only entries for this account (or guest entries created before login)
@@ -550,8 +549,8 @@
           try {
             await Promise.all(
               unsynced.map(async (item) => {
-                const docRef = doc(db, "users", user.uid, "diaries", item.id);
-                await setDoc(docRef, { ...item, synced: true });
+                const itemRef = ref(db, `users/${user.uid}/diaries/${item.id}`);
+                await set(itemRef, { ...item, synced: true });
                 cloudList.push({ ...item, synced: true });
               })
             );
@@ -578,11 +577,11 @@
         updateSyncStatus(
           "online",
           currentLang === "ms" ? "Awan Aktif" : "Cloud Active",
-          `☁️ Awan Firebase Aktif • ${cloudList.length} rekod di awan (${user.email})`
+          `☁️ Realtime Cloud Aktif • ${cloudList.length} rekod di awan (${user.email})`
         );
       }, (error) => {
-        console.error("Firestore snapshot error:", error);
-        updateSyncStatus("error", error.code || "Ralat Awan", `⚠️ Sekatan Firestore (${error.code}): Pastikan Firestore Database & Rules sudah di-Publish.`);
+        console.error("Realtime DB error:", error);
+        updateSyncStatus("error", error.code || "Ralat Awan", `⚠️ Ralat Realtime DB (${error.code}): Pastikan Realtime Database & Rules sudah aktif.`);
       });
     }
 
@@ -634,14 +633,17 @@
 
       updateSyncStatus("syncing", currentLang === "ms" ? "Menyegerak..." : "Syncing...");
       try {
-        const colRef = collection(db, "users", currentUser.uid, "diaries");
-        const snapshot = await getDocsFromServer(colRef);
+        const userDiariesRef = ref(db, `users/${currentUser.uid}/diaries`);
+        const snapshot = await get(userDiariesRef);
+        const cloudObj = snapshot.val() || {};
         const cloudIds = new Set();
         const cloudList = [];
 
-        snapshot.forEach((docSnap) => {
-          cloudIds.add(docSnap.id);
-          cloudList.push({ ...docSnap.data(), id: docSnap.id, synced: true });
+        Object.keys(cloudObj).forEach((key) => {
+          if (cloudObj[key]) {
+            cloudIds.add(key);
+            cloudList.push({ ...cloudObj[key], id: key, synced: true });
+          }
         });
 
         const localList = loadLocalDiaries(currentUser.uid);
@@ -650,8 +652,8 @@
         if (unsynced.length > 0) {
           await Promise.all(
             unsynced.map(async (item) => {
-              const docRef = doc(db, "users", currentUser.uid, "diaries", item.id);
-              await setDoc(docRef, { ...item, synced: true });
+              const itemRef = ref(db, `users/${currentUser.uid}/diaries/${item.id}`);
+              await set(itemRef, { ...item, synced: true });
               cloudList.push({ ...item, synced: true });
             })
           );
@@ -668,7 +670,7 @@
         updateSyncStatus(
           "online",
           currentLang === "ms" ? "Awan Aktif" : "Cloud Active",
-          `☁️ Awan Firebase Aktif • ${diaries.length} rekod disegerakkan (${currentUser.email})`
+          `☁️ Realtime Cloud Aktif • ${diaries.length} rekod disegerakkan (${currentUser.email})`
         );
         showToast(
           currentLang === "ms"
@@ -827,11 +829,11 @@
       renderDiaryList();
       resetEditor();
 
-      // 2. Push to Firestore if logged in
+      // 2. Push to Realtime Database if logged in
       if (currentUser && db) {
         try {
-          const docRef = doc(db, "users", currentUser.uid, "diaries", entryId);
-          await setDoc(docRef, { ...entryData, synced: true });
+          const itemRef = ref(db, `users/${currentUser.uid}/diaries/${entryId}`);
+          await set(itemRef, { ...entryData, synced: true });
           entryData.synced = true;
           saveLocalDiaries(diaries, currentUser.uid);
           renderDiaryList();
@@ -863,7 +865,7 @@
 
       if (currentUser && db) {
         try {
-          await deleteDoc(doc(db, "users", currentUser.uid, "diaries", id));
+          await remove(ref(db, `users/${currentUser.uid}/diaries/${id}`));
           showToast("Catatan dipadam dari awan & peranti.", "success");
         } catch (err) {
           showToast("Dipadam di peranti sahaja.", "warning");
