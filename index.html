@@ -394,7 +394,7 @@
       browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
-      getFirestore,
+      initializeFirestore,
       collection,
       doc,
       setDoc,
@@ -456,11 +456,14 @@
       }
     ];
 
-    // Initialize Firebase safely
+    // Initialize Firebase safely with Long Polling for fast, reliable sync across Brave/mobile networks
     try {
       app = initializeApp(firebaseConfig);
       auth = getAuth(app);
-      db = getFirestore(app);
+      db = initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+      });
     } catch (err) {
       console.error("Firebase init error:", err);
       updateSyncStatus("error", "Ralat Init");
@@ -543,11 +546,15 @@
         const candidates = [...userLocal, ...guestLocal];
         const unsynced = candidates.filter(item => item && item.id && !cloudIds.has(item.id));
 
-        for (const item of unsynced) {
+        if (unsynced.length > 0) {
           try {
-            const docRef = doc(db, "users", user.uid, "diaries", item.id);
-            await setDoc(docRef, { ...item, synced: true });
-            cloudList.push({ ...item, synced: true });
+            await Promise.all(
+              unsynced.map(async (item) => {
+                const docRef = doc(db, "users", user.uid, "diaries", item.id);
+                await setDoc(docRef, { ...item, synced: true });
+                cloudList.push({ ...item, synced: true });
+              })
+            );
           } catch (uploadErr) {
             console.error("Cloud upload failed:", uploadErr);
             updateSyncStatus("error", uploadErr.code || "permission-denied", `⚠️ Gagal muat naik ke awan (${uploadErr.code}): ${uploadErr.message}`);
@@ -640,10 +647,14 @@
         const localList = loadLocalDiaries(currentUser.uid);
         const unsynced = localList.filter((item) => item && item.id && !cloudIds.has(item.id));
 
-        for (const item of unsynced) {
-          const docRef = doc(db, "users", currentUser.uid, "diaries", item.id);
-          await setDoc(docRef, { ...item, synced: true });
-          cloudList.push({ ...item, synced: true });
+        if (unsynced.length > 0) {
+          await Promise.all(
+            unsynced.map(async (item) => {
+              const docRef = doc(db, "users", currentUser.uid, "diaries", item.id);
+              await setDoc(docRef, { ...item, synced: true });
+              cloudList.push({ ...item, synced: true });
+            })
+          );
         }
 
         const mergedMap = new Map();
