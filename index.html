@@ -1,1401 +1,2375 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Jurnal Qalbu — Diari &amp; Tadabbur</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jurnal Qalbu — Diari Harian & Tadabbur</title>
   <meta name="theme-color" content="#2F4F4F" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Jurnal Qalbu" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232F4F4F'/%3E%3Cpath d='M320 128a128 128 0 1 0 96 212.5A112 112 0 1 1 320 128z' fill='%23D4B475'/%3E%3Ccircle cx='356' cy='180' r='16' fill='%23D4B475'/%3E%3C/svg%3E" />
+  <meta name="description" content="Ruang Menulis Diari Harian, Tadabbur Al-Quran & Refleksi Jiwa" />
+
+  <!-- Google Fonts: Amiri (Arabic) & Plus Jakarta Sans (Clean Modern Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Amiri, Plus Jakarta Sans & Lora -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            arabic: ['"Amiri"', 'serif']
+          },
           colors: {
-            cream: "#FAF8F5",
-            parchment: "#F3EFE8",
+            sand: {
+              50: '#FAF8F5',
+              100: '#F4EFE6',
+              200: '#E8DEC8',
+              300: '#D7C6A5'
+            },
             sage: {
-              50: "#F2F6F4",
-              100: "#E1ECE7",
-              200: "#C5D9D1",
-              600: "#3D6B5E",
-              700: "#2F544A",
-              800: "#25433B",
-              900: "#1D352E",
+              50: '#F2F6F4',
+              100: '#E1ECE7',
+              200: '#C3D9CF',
+              600: '#3D6B5E',
+              700: '#2F564B',
+              800: '#24423A',
+              900: '#1A312B'
             },
             gold: {
-              100: "#FBF5E6",
-              300: "#E6CE9A",
-              500: "#C59B47",
-              600: "#A88032",
-            },
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', "sans-serif"],
-            serif: ['"Lora"', "serif"],
-            arabic: ['"Amiri"', "serif"],
-          },
-        },
-      },
+              100: '#FBF5E6',
+              200: '#F4E5C2',
+              300: '#E5CA8C',
+              400: '#D4B475',
+              500: '#BE964B',
+              600: '#9E7835'
+            }
+          }
+        }
+      }
     };
   </script>
 
   <style>
-    :root {
-      --sat: env(safe-area-inset-top, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
+    /* Custom Islamic Geometric Subtle Background & Frosted Glass */
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF8F5;
+      overflow-x: hidden;
+    }
+    .dark body {
+      background-color: #0D1917;
     }
 
-    body {
-      background-color: #FAF8F5;
-      color: #1F2933;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
-      padding-top: var(--sat);
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      line-height: 2.1;
+    }
+
+    .islamic-pattern {
+      background-image: radial-gradient(rgba(212, 180, 117, 0.16) 1px, transparent 1px),
+                        radial-gradient(rgba(47, 86, 75, 0.08) 1px, #FAF8F5 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .dark .islamic-pattern {
+      background-image: radial-gradient(rgba(212, 180, 117, 0.12) 1px, transparent 1px),
+                        radial-gradient(rgba(61, 107, 94, 0.12) 1px, #0D1917 1px);
     }
 
     .glass-header {
       background: rgba(250, 248, 245, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212, 180, 117, 0.25);
+    }
+    .dark .glass-header {
+      background: rgba(13, 25, 23, 0.86);
+      border-bottom: 1px solid rgba(212, 180, 117, 0.18);
+    }
+
+    .glass-bottom-nav {
+      background: rgba(250, 248, 245, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(197, 155, 71, 0.18);
+      border-top: 1px solid rgba(212, 180, 117, 0.32);
+      box-shadow: 0 -6px 24px -8px rgba(26, 49, 43, 0.12);
+    }
+    .dark .glass-bottom-nav {
+      background: rgba(19, 36, 32, 0.92);
+      border-top: 1px solid rgba(212, 180, 117, 0.2);
+      box-shadow: 0 -6px 24px -8px rgba(0, 0, 0, 0.45);
     }
 
-    .glass-bottom-bar {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid rgba(197, 155, 71, 0.22);
-      padding-bottom: calc(0.5rem + var(--sab));
+    .royal-card {
+      box-shadow: 0 10px 30px -10px rgba(36, 66, 58, 0.08);
+    }
+    .dark .royal-card {
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
     }
 
-    .islamic-pattern {
-      background-image: radial-gradient(rgba(197, 155, 71, 0.15) 1px, transparent 1px);
-      background-size: 20px 20px;
+    .mihrab-top {
+      position: relative;
+      overflow: hidden;
+    }
+    .mihrab-top::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2F564B, #D4B475, #2F564B);
     }
 
-    .journal-paper {
-      background-color: #FFFFFF;
-      background-image: linear-gradient(to bottom, transparent 31px, rgba(47, 84, 74, 0.06) 32px);
-      background-size: 100% 32px;
-      line-height: 32px;
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 6s ease-in-out infinite;
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    /* Hide scrollbar for clean horizontal pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-
-    .animate-fade {
-      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes slideUpModal {
-      from {
-        transform: translateY(100%);
-      }
-      to {
-        transform: translateY(0);
-      }
-    }
-
-    .animate-sheet {
-      animation: slideUpModal 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(61, 107, 94, 0.25);
-      border-radius: 9999px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased selection:bg-sage-200 selection:text-sage-900">
+<body class="islamic-pattern text-sage-900 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-300">
 
-  <!-- TOP APP BAR -->
-  <header class="sticky top-0 z-30 glass-header">
-    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-sage-800 flex items-center justify-center shadow-sm border border-gold-500/30">
-          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M40 16A16 16 0 1 0 52 42.56A14 14 0 1 1 40 16Z" fill="#E6CE9A"/>
-            <circle cx="44.5" cy="22.5" r="2.2" fill="#E6CE9A"/>
+  <!-- Ambient Day/Night Mosque Silhouette Layer -->
+  <div aria-hidden="true" class="fixed inset-x-0 bottom-0 pointer-events-none z-0 overflow-hidden opacity-25 dark:opacity-20">
+    <svg id="mosqueSkyline" viewBox="0 0 1440 260" class="w-full h-36 sm:h-52 object-cover" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mosqueGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3D6B5E" />
+          <stop offset="100%" stop-color="#1A312B" />
+        </linearGradient>
+      </defs>
+      <!-- Moon & Stars -->
+      <circle cx="1220" cy="48" r="16" fill="#D4B475" opacity="0.85" />
+      <circle cx="1227" cy="43" r="14" fill="#FAF8F5" class="dark:fill-[#0D1917]" />
+      <circle cx="240" cy="42" r="2.5" fill="#D4B475" />
+      <circle cx="480" cy="30" r="2" fill="#D4B475" />
+      <circle cx="960" cy="38" r="2.5" fill="#D4B475" />
+      <!-- Mosque Domes & Minarets -->
+      <path fill="url(#mosqueGrad)" d="M0,260 L0,215 L140,215 L140,140 L148,110 L156,140 L156,215 L290,215 C310,165 370,145 410,145 C450,145 510,165 530,215 L630,215 C665,130 740,105 790,105 C840,105 915,130 950,215 L1080,215 L1080,125 L1090,92 L1100,125 L1100,215 L1260,215 C1285,175 1335,160 1370,160 C1405,160 1430,175 1440,195 L1440,260 Z" />
+    </svg>
+  </div>
+
+  <!-- Top Frosted Glass Header -->
+  <header class="glass-header sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sage-800 to-sage-600 flex items-center justify-center shadow-sm border border-gold-400/40 shrink-0">
+          <svg class="w-5 h-5 text-gold-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
           </svg>
         </div>
-        <div>
-          <h1 class="font-serif font-semibold text-lg tracking-tight text-sage-900 leading-tight">Jurnal Qalbu</h1>
-          <p id="headerSubtitle" class="text-[11px] text-sage-600 font-medium">Ruang Refleksi &amp; Tadabbur</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-sage-900 dark:text-white truncate">Jurnal Qalbu</h1>
+          <p id="headerSubtitle" class="text-[11px] font-medium text-sage-600 dark:text-gold-300 truncate">Diari Harian & Tadabbur Jiwa</p>
         </div>
       </div>
 
-      <!-- Right Action Controls -->
-      <div class="flex items-center gap-2">
-        <!-- Install PWA App Button -->
-        <button id="installAppBtn" onclick="triggerInstallApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-500 text-white text-xs font-semibold shadow-sm hover:bg-gold-600 active:scale-95 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Pasang App</span>
+      <!-- Header Controls: Sync Status, Lang, Theme, PIN Lock -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Storage / Cloud Account Badge -->
+        <button type="button" id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100/90 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/50 hover:opacity-85 transition" title="Akaun E-mel & Cloud Sync">
+          <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="syncStatusText">Log Masuk E-mel</span>
         </button>
 
-        <!-- Language Switcher -->
-        <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full bg-parchment hover:bg-sage-100 text-sage-800 text-xs font-semibold border border-sage-200/80 transition active:scale-95">
+        <!-- Language Switcher (BM / EN) -->
+        <button type="button" id="langToggleBtn" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-gold-300 border border-gold-400/30 hover:bg-sand-200 transition" title="Tukar Bahasa">
           BM
         </button>
 
-        <!-- Cloud & Account Status Pill -->
-        <button onclick="openAccountModal()" class="flex items-center gap-1.5 pl-2.5 pr-3 py-1.5 rounded-full bg-white hover:bg-sage-50 border border-sage-200 shadow-xs transition active:scale-95">
-          <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="cloudBadgeText" class="text-xs font-semibold text-sage-800">Akaun</span>
+        <!-- Day/Night Theme Toggle -->
+        <button type="button" id="themeToggleBtn" class="p-2 rounded-xl bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-gold-300 border border-gold-400/30 hover:bg-sand-200 transition" title="Mod Siang / Malam">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- PIN Lock / Security Button -->
+        <button type="button" id="headerPinBtn" class="px-2.5 py-1.5 rounded-xl bg-sage-800 hover:bg-sage-900 text-gold-200 text-xs font-bold border border-gold-400/40 flex items-center gap-1 shadow-sm transition" title="Kunci PIN 6-Digit & Cap Jari (Buka App)">
+          <span id="headerPinIcon">🔓</span>
+          <span id="headerPinLabel" class="hidden sm:inline">Kunci App</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="max-w-3xl mx-auto px-4 pt-5 pb-32">
+  <!-- Main Content Container -->
+  <main class="relative z-10 max-w-3xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- ========================================== -->
-    <!-- SECTION 1: TULIS DIARY                     -->
-    <!-- ========================================== -->
-    <section id="section-write" class="animate-fade space-y-5">
-      <!-- Daily Quote Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sage-800 via-sage-900 to-[#162923] text-white p-5 shadow-md border border-gold-500/25">
-        <div class="islamic-pattern absolute inset-0 opacity-30 pointer-events-none"></div>
-        <div class="relative z-10 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 text-[11px] font-semibold tracking-wide uppercase">
-              <i data-lucide="sparkles" class="w-3 h-3"></i>
-              <span data-i18n="dailyReminder">Peringatan Hati</span>
+    <!-- Greeting & Hijri/Gregorian Date Banner -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div>
+        <p id="greetingBadge" class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Assalamualaikum</p>
+        <h2 id="greetingTitle" class="text-xl sm:text-2xl font-extrabold text-sage-900 dark:text-white">Selamat Pagi & Penuh Keberkatan</h2>
+      </div>
+      <div class="text-right">
+        <p id="todayDateDisplay" class="text-xs sm:text-sm font-bold text-sage-800 dark:text-slate-200"></p>
+        <p id="streakMiniDisplay" class="text-[11px] font-semibold text-gold-600 dark:text-gold-400">✨ 0 Hari Istiqamah</p>
+      </div>
+    </div>
+
+    <!-- TAB 1: WRITE JOURNAL ENTRY -->
+    <section id="section-write" class="space-y-5">
+
+      <!-- On This Day (Imbas Kembali) Memory Card (Auto-shown if matching past entry exists) -->
+      <div id="onThisDayCard" class="hidden rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-gold-100 via-sand-100 to-sage-100 dark:from-[#1E2E29] dark:via-[#172823] dark:to-[#132420] border border-gold-400/50 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <span id="onThisDayBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gold-400/25 text-gold-600 dark:text-gold-300 text-[11px] font-extrabold uppercase tracking-wider">
+              🕰️ Imbas Kembali Hari Ini
             </span>
-            <span id="hijriDateDisplay" class="text-xs text-sage-200 font-medium"></span>
+            <h3 id="onThisDayTitle" class="text-sm sm:text-base font-extrabold text-sage-900 dark:text-white">Kenangan Lalu</h3>
+            <p id="onThisDaySnippet" class="text-xs text-sage-700 dark:text-slate-300 line-clamp-2"></p>
           </div>
-          <p class="font-arabic text-2xl text-right leading-relaxed text-gold-100 pt-1" dir="rtl">
-            أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
-          </p>
-          <p data-i18n="dailyVerseTrans" class="text-xs sm:text-sm text-sage-100/90 font-serif italic">
-            “Ketahuilah, hanya dengan mengingati Allah hati menjadi tenang.” (Surah Ar-Ra'd: 28)
-          </p>
+          <button type="button" id="viewOnThisDayBtn" class="shrink-0 px-3 py-2 rounded-xl bg-sage-800 text-white text-xs font-bold hover:bg-sage-900 transition">
+            Baca
+          </button>
         </div>
       </div>
 
-      <!-- Journal Composer Card -->
-      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/70 p-5 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-parchment pb-4">
+      <!-- Daily Quranic Tadabbur Card -->
+      <div class="mihrab-top royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-6 border border-gold-400/25 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="dailyTadabburLabel" class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-gold-600 dark:text-gold-400">
+            <span>📖</span> Tadabbur Hari Ini
+          </span>
+          <span id="ayahRefBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sage-50 dark:bg-sage-900/70 text-sage-700 dark:text-sage-200 border border-sage-200/70 dark:border-sage-700">
+            Ar-Ra'd : 28
+          </span>
+        </div>
+
+        <p id="ayahArabic" dir="rtl" class="arabic-text text-2xl sm:text-3xl text-right font-bold text-sage-900 dark:text-gold-200 py-1">
+          أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
+        </p>
+
+        <p id="ayahTranslation" class="text-xs sm:text-sm italic text-sage-700 dark:text-slate-300 leading-relaxed">
+          "Ketahuilah dengan mengingati Allah itu, tenang tenteramlah hati manusia."
+        </p>
+
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="nextAyahBtn" class="px-3 py-1.5 rounded-xl bg-sand-100 dark:bg-slate-800 hover:bg-sand-200 text-sage-800 dark:text-slate-200 text-xs font-bold transition">
+            🔄 Ayat Lain
+          </button>
+          <button type="button" id="reflectAyahBtn" class="px-3.5 py-1.5 rounded-xl bg-sage-800 hover:bg-sage-900 text-gold-200 text-xs font-bold shadow-sm transition">
+            + Tadabbur Ayat Ini
+          </button>
+        </div>
+      </div>
+
+      <!-- Journal Entry Composer Form -->
+      <form id="journalForm" class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-7 border border-gold-400/25 dark:border-slate-800 space-y-5">
+        <input type="hidden" id="editingEntryId" value="" />
+
+        <!-- Edit Mode Banner -->
+        <div id="editModeBanner" class="hidden flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-gold-100 dark:bg-gold-500/15 border border-gold-400/40 text-xs font-bold text-sage-900 dark:text-gold-300">
+          <span id="editModeText">✏️ Menyunting Catatan Lama</span>
+          <button type="button" id="cancelEditBtn" class="underline text-rose-600 dark:text-rose-400">Batal</button>
+        </div>
+
+        <!-- Date & Mood Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <h2 id="editorHeading" data-i18n="newEntryTitle" class="font-serif font-semibold text-lg text-sage-900">Catatan Harian Baharu</h2>
-            <p class="text-xs text-slate-500" data-i18n="newEntrySub">Luahkan rasa syukur, doa, dan muhasabah hari ini.</p>
+            <label for="entryDateInput" id="dateLabel" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-gold-400 mb-1.5">Tarikh Catatan</label>
+            <input type="date" id="entryDateInput" required class="w-full rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
           </div>
-          <input type="date" id="entryDate" class="px-3 py-1.5 rounded-xl bg-parchment/80 border border-sage-200 text-xs font-semibold text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-600" />
+          <div>
+            <label for="entryTitleInput" id="titleLabel" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-gold-400 mb-1.5">Tajuk Ringkas (Pilihan)</label>
+            <input type="text" id="entryTitleInput" placeholder="Contoh: Syukur nikmat pagi ini..." class="w-full rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          </div>
         </div>
 
         <!-- Mood Selector -->
-        <div class="space-y-2">
-          <label class="block text-xs font-semibold text-sage-800 uppercase tracking-wider" data-i18n="moodLabel">Keadaan Qalbu Hari Ini</label>
-          <div id="moodSelector" class="flex flex-wrap gap-2">
-            <button type="button" onclick="selectMood('Bersyukur', '🌿')" data-mood="Bersyukur" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-sage-800 text-white border-sage-800 shadow-xs">
-              <span>🌿</span><span>Bersyukur</span>
-            </button>
-            <button type="button" onclick="selectMood('Tenang', '🕊️')" data-mood="Tenang" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
-              <span>🕊️</span><span>Tenang</span>
-            </button>
-            <button type="button" onclick="selectMood('Muhasabah', '🌙')" data-mood="Muhasabah" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
-              <span>🌙</span><span>Muhasabah</span>
-            </button>
-            <button type="button" onclick="selectMood('Diuji / Sabar', '🌧️')" data-mood="Diuji / Sabar" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
-              <span>🌧️</span><span>Diuji / Sabar</span>
-            </button>
-            <button type="button" onclick="selectMood('Berharap / Doa', '🤲')" data-mood="Berharap / Doa" class="mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50">
-              <span>🤲</span><span>Berharap / Doa</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Title Input -->
-        <div class="space-y-1.5">
-          <label for="entryTitle" class="block text-xs font-semibold text-sage-800 uppercase tracking-wider" data-i18n="titleLabel">Tajuk Catatan</label>
-          <input type="text" id="entryTitle" data-i18n-placeholder="titlePlaceholder" placeholder="Contoh: Nikmat kesihatan dan ketenangan pagi ini..." class="w-full px-4 py-3 rounded-2xl bg-cream border border-sage-200 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-600 focus:bg-white transition" />
-        </div>
-
-        <!-- Content Textarea -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="entryContent" class="block text-xs font-semibold text-sage-800 uppercase tracking-wider" data-i18n="contentLabel">Isi Luahan &amp; Muhasabah</label>
-            <span id="wordCountBadge" class="text-[11px] text-slate-400 font-medium">0 patah perkataan</span>
-          </div>
-          <textarea id="entryContent" rows="7" oninput="updateWordCount()" data-i18n-placeholder="contentPlaceholder" placeholder="Tuliskan apa yang terbuku di hati, nikmat yang disyukuri hari ini, atau doa yang ingin dipanjatkan kepada Allah..." class="w-full px-4 py-3 rounded-2xl journal-paper border border-sage-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-600 transition resize-y"></textarea>
-        </div>
-
-        <!-- Gratitude & Dua Highlight -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div class="p-3.5 rounded-2xl bg-sage-50/70 border border-sage-200/70 space-y-1.5">
-            <label for="entryGratitude" class="flex items-center gap-1.5 text-xs font-semibold text-sage-800">
-              <i data-lucide="heart" class="w-3.5 h-3.5 text-gold-600"></i>
-              <span data-i18n="gratitudeLabel">3 Perkara Disyukuri</span>
-            </label>
-            <input type="text" id="entryGratitude" data-i18n-placeholder="gratitudePlaceholder" placeholder="Keluarga, rezeki, iman..." class="w-full bg-white/90 px-3 py-2 rounded-xl border border-sage-200/80 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-sage-600" />
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-gold-100/50 border border-gold-300/60 space-y-1.5">
-            <label for="entryDua" class="flex items-center gap-1.5 text-xs font-semibold text-sage-900">
-              <i data-lucide="hand-heart" class="w-3.5 h-3.5 text-gold-600"></i>
-              <span data-i18n="duaLabel">Doa Khusus Hari Ini</span>
-            </label>
-            <input type="text" id="entryDua" data-i18n-placeholder="duaPlaceholder" placeholder="Ya Allah, tetapkan hatiku..." class="w-full bg-white/90 px-3 py-2 rounded-xl border border-gold-300/80 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500" />
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center justify-end gap-3 pt-2">
-          <button type="button" id="cancelEditBtn" onclick="resetEditor()" class="hidden px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 bg-parchment hover:bg-slate-200 transition">
-            Batal Edit
-          </button>
-          <button type="button" onclick="saveDiaryEntry()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-sm font-semibold shadow-sm hover:shadow transition active:scale-98">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-300"></i>
-            <span id="saveBtnLabel" data-i18n="saveBtn">Simpan Catatan</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- SECTION 2: ARKIB & PILIH DIARY             -->
-    <!-- ========================================== -->
-    <section id="section-list" class="hidden animate-fade space-y-5">
-      <!-- Header & Sync Trigger -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif font-semibold text-xl text-sage-900" data-i18n="archiveTitle">Arkib &amp; Senarai Diari</h2>
-          <p class="text-xs text-slate-500" data-i18n="archiveSub">Ketik mana-mana catatan untuk bacaan penuh.</p>
+          <label id="moodLabel" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-gold-400 mb-2">Bagaimana Keadaan Hati Hari Ini?</label>
+          <div id="moodSelector" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <button type="button" data-mood="Tenang" class="mood-btn active flex flex-col items-center gap-1 p-2.5 rounded-2xl border-2 border-gold-400 bg-gold-100/70 dark:bg-gold-500/20 text-sage-900 dark:text-white transition">
+              <span class="text-xl">🌿</span>
+              <span class="text-[11px] font-bold">Tenang</span>
+            </button>
+            <button type="button" data-mood="Syukur" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-2xl border border-sand-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-sage-800 dark:text-slate-200 hover:border-gold-400/60 transition">
+              <span class="text-xl">🤲</span>
+              <span class="text-[11px] font-bold">Syukur</span>
+            </button>
+            <button type="button" data-mood="Bahagia" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-2xl border border-sand-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-sage-800 dark:text-slate-200 hover:border-gold-400/60 transition">
+              <span class="text-xl">☀️</span>
+              <span class="text-[11px] font-bold">Bahagia</span>
+            </button>
+            <button type="button" data-mood="Sebak" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-2xl border border-sand-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-sage-800 dark:text-slate-200 hover:border-gold-400/60 transition">
+              <span class="text-xl">🌧️</span>
+              <span class="text-[11px] font-bold">Sebak</span>
+            </button>
+            <button type="button" data-mood="Resah" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-2xl border border-sand-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-sage-800 dark:text-slate-200 hover:border-gold-400/60 transition">
+              <span class="text-xl">🍃</span>
+              <span class="text-[11px] font-bold">Resah</span>
+            </button>
+            <button type="button" data-mood="Pengharapan" class="mood-btn flex flex-col items-center gap-1 p-2.5 rounded-2xl border border-sand-200 dark:border-slate-700 bg-sand-50 dark:bg-slate-800 text-sage-800 dark:text-slate-200 hover:border-gold-400/60 transition">
+              <span class="text-xl">✨</span>
+              <span class="text-[11px] font-bold">Berharap</span>
+            </button>
+          </div>
         </div>
-        <button onclick="manualSyncCloud()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold shadow-xs transition active:scale-95">
-          <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 text-gold-300"></i>
-          <span>Segerak Awan</span>
+
+        <!-- Guided Muhasabah Prompts -->
+        <div>
+          <p id="promptLabel" class="text-[11px] font-bold uppercase tracking-wider text-sage-600 dark:text-slate-400 mb-1.5">Ilham Muhasabah:</p>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" class="prompt-pill shrink-0 px-3 py-1.5 rounded-full bg-sage-50 dark:bg-slate-800 border border-sage-200 dark:border-slate-700 text-xs font-semibold text-sage-800 dark:text-slate-200 hover:bg-sage-100 transition" data-prompt="3 nikmat Allah yang paling aku syukuri hari ini:&#10;1. &#10;2. &#10;3. ">
+              🤲 3 Nikmat Disyukuri
+            </button>
+            <button type="button" class="prompt-pill shrink-0 px-3 py-1.5 rounded-full bg-sage-50 dark:bg-slate-800 border border-sage-200 dark:border-slate-700 text-xs font-semibold text-sage-800 dark:text-slate-200 hover:bg-sage-100 transition" data-prompt="Ya Allah, dalam sujudku hari ini aku memohon agar Engkau permudahkan... ">
+              🕌 Doa & Pengharapan
+            </button>
+            <button type="button" class="prompt-pill shrink-0 px-3 py-1.5 rounded-full bg-sage-50 dark:bg-slate-800 border border-sage-200 dark:border-slate-700 text-xs font-semibold text-sage-800 dark:text-slate-200 hover:bg-sage-100 transition" data-prompt="Pengajaran & hikmah yang aku pelajari daripada ujian hari ini ialah... ">
+              🌿 Hikmah Hari Ini
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Journal Textarea -->
+        <div>
+          <textarea id="entryContentInput" rows="6" required placeholder="Luahkan isi hatimu di sini dengan tenang. Hanya antara kamu dan Pencipta..." class="w-full rounded-2xl bg-sand-50/80 dark:bg-slate-800/90 border border-sand-200 dark:border-slate-700 p-4 text-sm sm:text-base text-sage-900 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-gold-400"></textarea>
+        </div>
+
+        <!-- Media Attachments Bar (Photo & Voice Note) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Photo Upload -->
+            <label for="photoUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sand-100 dark:bg-slate-800 hover:bg-sand-200 text-sage-800 dark:text-slate-200 text-xs font-bold border border-sand-200 dark:border-slate-700 transition">
+              <span>📷</span>
+              <span id="addPhotoText">Tambah Gambar</span>
+              <input type="file" id="photoUploadInput" accept="image/*" class="hidden" />
+            </label>
+
+            <!-- Voice Recorder Toggle -->
+            <button type="button" id="voiceRecordBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sand-100 dark:bg-slate-800 hover:bg-sand-200 text-sage-800 dark:text-slate-200 text-xs font-bold border border-sand-200 dark:border-slate-700 transition">
+              <span id="voiceRecordIcon">🎙️</span>
+              <span id="voiceRecordText">Rakam Suara</span>
+            </button>
+          </div>
+
+          <!-- Star / Favorite Toggle on New Entry -->
+          <button type="button" id="toggleNewStarBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sand-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold border border-sand-200 dark:border-slate-700 transition">
+            <span id="newStarIcon">☆</span>
+            <span id="newStarText">Semat Kegemaran</span>
+          </button>
+        </div>
+
+        <!-- Photo Preview Container -->
+        <div id="photoPreviewBox" class="hidden relative rounded-2xl overflow-hidden border border-gold-400/30">
+          <img id="photoPreviewImg" src="" alt="Lampiran Gambar" class="w-full max-h-60 object-cover" />
+          <button type="button" id="removePhotoBtn" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-black/70 text-white text-xs font-bold hover:bg-black">
+            ✕ Buang
+          </button>
+        </div>
+
+        <!-- Voice Audio Preview Container -->
+        <div id="audioPreviewBox" class="hidden flex items-center justify-between gap-2 p-3 rounded-2xl bg-sage-50 dark:bg-slate-800 border border-sage-200 dark:border-slate-700">
+          <audio id="audioPreviewPlayer" controls class="w-full h-9"></audio>
+          <button type="button" id="removeAudioBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 text-xs font-bold shrink-0">
+            Buang
+          </button>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="saveEntryBtn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sage-800 via-sage-700 to-sage-800 hover:from-sage-900 hover:to-sage-900 text-white font-extrabold text-sm sm:text-base shadow-md border border-gold-400/30 flex items-center justify-center gap-2 transition">
+          <span>✨</span>
+          <span id="saveEntryText">Simpan Catatan ke Jurnal Qalbu</span>
         </button>
-      </div>
-
-      <!-- Cloud Status Banner -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-parchment/90 border border-sage-200/80 text-xs">
-        <div id="cloudStatusDetail" class="font-medium text-sage-800">
-          Status Awan: Menyambung ke Realtime Cloud...
-        </div>
-        <button onclick="openAccountModal()" class="text-sage-700 font-semibold underline hover:text-sage-900">
-          Urus Akaun
-        </button>
-      </div>
-
-      <!-- Qalbu Insights Summary Cards -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white p-3.5 rounded-2xl border border-sage-200/70 shadow-2xs text-center">
-          <p class="text-[11px] font-semibold text-slate-400 uppercase">Jumlah</p>
-          <p id="statTotalEntries" class="font-serif font-bold text-xl text-sage-900 mt-0.5">0</p>
-          <p class="text-[11px] text-sage-600">Catatan</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-sage-200/70 shadow-2xs text-center">
-          <p class="text-[11px] font-semibold text-slate-400 uppercase">Mood Utama</p>
-          <p id="statTopMood" class="font-serif font-bold text-lg text-sage-900 mt-0.5">🌿</p>
-          <p id="statTopMoodName" class="text-[11px] text-sage-600 truncate">Bersyukur</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-sage-200/70 shadow-2xs text-center">
-          <p class="text-[11px] font-semibold text-slate-400 uppercase">Tadabbur</p>
-          <p id="statTadabburCount" class="font-serif font-bold text-xl text-gold-600 mt-0.5">0</p>
-          <p class="text-[11px] text-sage-600">Ayat</p>
-        </div>
-      </div>
-
-      <!-- Search & Filter Bar -->
-      <div class="flex flex-col sm:flex-row gap-2.5">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="searchInput" oninput="renderDiaryList()" data-i18n-placeholder="searchPlaceholder" placeholder="Cari tajuk, isi catatan, atau doa..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-sage-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage-600" />
-        </div>
-        <select id="moodFilter" onchange="renderDiaryList()" class="px-3.5 py-2.5 rounded-2xl bg-white border border-sage-200 text-xs font-semibold text-sage-800 focus:outline-none focus:ring-2 focus:ring-sage-600">
-          <option value="ALL">Semua Mood</option>
-          <option value="Bersyukur">🌿 Bersyukur</option>
-          <option value="Tenang">🕊️ Tenang</option>
-          <option value="Muhasabah">🌙 Muhasabah</option>
-          <option value="Diuji / Sabar">🌧️ Diuji / Sabar</option>
-          <option value="Berharap / Doa">🤲 Berharap / Doa</option>
-        </select>
-      </div>
-
-      <!-- Diary Entries Container -->
-      <div id="diaryListContainer" class="space-y-3"></div>
+      </form>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SECTION 3: TADABBUR AL-QURAN               -->
-    <!-- ========================================== -->
-    <section id="section-quran" class="hidden animate-fade space-y-5">
-      <div class="bg-white rounded-3xl shadow-sm border border-sage-200/70 p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-parchment pb-4">
-          <div>
-            <h2 class="font-serif font-semibold text-lg text-sage-900" data-i18n="quranTitle">Tadabbur &amp; Ayat Pilihan</h2>
-            <p class="text-xs text-slate-500" data-i18n="quranSub">Pilih surah dan ayat untuk direnungkan serta disimpan ke dalam diari.</p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-gold-100 text-gold-600 text-xs font-semibold">Al-Quran Al-Karim</span>
+    <!-- TAB 2: JOURNAL ARCHIVE / HISTORY -->
+    <section id="section-history" class="hidden space-y-4">
+      <!-- Search & Filter Bar -->
+      <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-4 sm:p-5 border border-gold-400/25 dark:border-slate-800 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="search" id="searchHistoryInput" placeholder="Cari kata kunci dalam diari..." class="flex-1 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-4 py-2.5 text-xs sm:text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          <input type="date" id="filterDateInput" class="rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
         </div>
 
-        <!-- Surah & Verse Selector -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-sage-800 mb-1">Pilih Surah</label>
-            <select id="surahSelect" onchange="onSurahChange()" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-sage-200 text-sm font-medium text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-600">
-              <option value="1">1. Al-Fatihah (Pembukaan — 7 Ayat)</option>
-              <option value="2">2. Al-Baqarah (286 Ayat)</option>
-              <option value="18">18. Al-Kahfi (110 Ayat)</option>
-              <option value="36">36. Ya-Sin (83 Ayat)</option>
-              <option value="55">55. Ar-Rahman (78 Ayat)</option>
-              <option value="56">56. Al-Waqi'ah (96 Ayat)</option>
-              <option value="67">67. Al-Mulk (30 Ayat)</option>
-              <option value="93">93. Ad-Dhuha (11 Ayat)</option>
-              <option value="94">94. Al-Insyirah (8 Ayat)</option>
-              <option value="112">112. Al-Ikhlas (4 Ayat)</option>
-            </select>
-          </div>
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-filter="ALL" class="filter-pill active px-3 py-1.5 rounded-full text-xs font-bold bg-sage-800 text-white shrink-0">Semua</button>
+          <button type="button" data-filter="STARRED" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 shrink-0">⭐ Kegemaran</button>
+          <button type="button" data-filter="Tenang" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 shrink-0">🌿 Tenang</button>
+          <button type="button" data-filter="Syukur" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 shrink-0">🤲 Syukur</button>
+          <button type="button" data-filter="Bahagia" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 shrink-0">☀️ Bahagia</button>
+          <button type="button" data-filter="Sebak" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 shrink-0">🌧️ Sebak</button>
+          <button type="button" data-filter="Resah" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 shrink-0">🍃 Resah</button>
+          <button type="button" id="clearFilterBtn" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 shrink-0">✕ Set Semula</button>
+        </div>
+      </div>
+
+      <!-- Entries List Container -->
+      <div id="historyEntriesList" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 3: INSIGHTS, MOOD ANALYTICS & MONTHLY CALENDAR -->
+    <section id="section-insights" class="hidden space-y-5">
+      <!-- Summary Stats Cards -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-4 border border-gold-400/25 dark:border-slate-800 text-center">
+          <p id="statTotalEntries" class="text-2xl sm:text-3xl font-extrabold text-sage-900 dark:text-white">0</p>
+          <p id="statTotalLabel" class="text-[11px] font-bold text-sage-600 dark:text-gold-400 mt-0.5">Jumlah Catatan</p>
+        </div>
+        <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-4 border border-gold-400/25 dark:border-slate-800 text-center">
+          <p id="statStreakDays" class="text-2xl sm:text-3xl font-extrabold text-gold-600 dark:text-gold-400">0</p>
+          <p id="statStreakLabel" class="text-[11px] font-bold text-sage-600 dark:text-slate-300 mt-0.5">Hari Istiqamah</p>
+        </div>
+        <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-4 border border-gold-400/25 dark:border-slate-800 text-center">
+          <p id="statStarredCount" class="text-2xl sm:text-3xl font-extrabold text-sage-900 dark:text-white">0</p>
+          <p id="statStarredLabel" class="text-[11px] font-bold text-sage-600 dark:text-gold-400 mt-0.5">Catatan Pilihan</p>
+        </div>
+      </div>
+
+      <!-- Mood Distribution Chart Card -->
+      <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-6 border border-gold-400/25 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
           <div>
-            <label class="block text-xs font-semibold text-sage-800 mb-1">Nombor Ayat</label>
-            <div class="flex gap-2">
-              <input type="number" id="ayahNumberInput" min="1" max="286" value="1" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-sage-200 text-sm font-semibold text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-600" />
-              <button onclick="fetchQuranVerse()" class="px-4 py-2.5 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold transition active:scale-95">
-                Papar
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Analisis Jiwa</span>
+            <h3 id="moodChartTitle" class="text-base sm:text-lg font-extrabold text-sage-900 dark:text-white">Graf Emosi Paling Tinggi</h3>
+          </div>
+          <button type="button" id="exportBackupBtn" class="px-3 py-1.5 rounded-xl bg-sand-100 dark:bg-slate-800 text-xs font-bold text-sage-800 dark:text-gold-300 border border-gold-400/30 hover:bg-sand-200 transition">
+            💾 Eksport
+          </button>
+        </div>
+        <div id="moodBarsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Monthly Mood Calendar Heatmap -->
+      <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-6 border border-gold-400/25 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Jejak Harian</span>
+            <h3 id="calendarMonthTitle" class="text-base sm:text-lg font-extrabold text-sage-900 dark:text-white">Kalendar Emosi Bulanan</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="prevMonthBtn" class="p-2 rounded-xl bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-white text-xs font-bold hover:bg-sand-200">◀</button>
+            <button type="button" id="nextMonthBtn" class="p-2 rounded-xl bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-white text-xs font-bold hover:bg-sand-200">▶</button>
+          </div>
+        </div>
+
+        <!-- Day Headers -->
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-sage-600 dark:text-slate-400">
+          <div>Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div id="moodCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROFILE, ACCOUNT EMAIL, PIN & SETTINGS -->
+    <section id="section-profile" class="hidden space-y-5">
+      <!-- User Identity & Email + Password Cloud Login Card -->
+      <div class="mihrab-top royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-7 border border-gold-400/25 dark:border-slate-800 space-y-5">
+        <div class="flex items-center gap-4">
+          <div id="profileAvatarBadge" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sage-800 to-sage-600 text-gold-200 flex items-center justify-center text-2xl font-extrabold border-2 border-gold-400/40 shadow-md shrink-0">
+            JQ
+          </div>
+          <div class="min-w-0 flex-1">
+            <span id="profileSectionBadge" class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Akaun E-mel & Cloud Sync (2 Telefon)</span>
+            <h3 id="profileDisplayName" class="text-lg sm:text-xl font-extrabold text-sage-900 dark:text-white truncate mt-0.5">Hamba Allah</h3>
+            <p id="profileDisplayEmail" class="text-xs text-slate-500 dark:text-slate-400 truncate">Belum log masuk e-mel</p>
+          </div>
+          <span id="profileAccountTypePill" class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-300/60 dark:border-amber-700 shrink-0">
+            Belum Log Masuk
+          </span>
+        </div>
+
+        <!-- Logged-Out: Login / Register Form with Email & Password -->
+        <div id="accountAuthBox" class="space-y-3.5 pt-2 border-t border-sand-200/80 dark:border-slate-800">
+          <div class="flex items-center gap-2 p-1 rounded-2xl bg-sand-100 dark:bg-slate-800/90">
+            <button type="button" id="authTabLoginBtn" class="flex-1 py-2 rounded-xl text-xs font-extrabold bg-sage-800 text-white shadow-sm transition">
+              Log Masuk Akaun
+            </button>
+            <button type="button" id="authTabRegisterBtn" class="flex-1 py-2 rounded-xl text-xs font-bold text-sage-700 dark:text-slate-300 transition">
+              Daftar Akaun Baharu
+            </button>
+          </div>
+
+          <div id="authNameFieldWrap" class="hidden">
+            <label for="profileNameInput" id="profileNameLabel" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-gold-400 mb-1.5">Nama Panggilan</label>
+            <input type="text" id="profileNameInput" placeholder="Contoh: Ahmad / Aisyah..." class="w-full rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="profileEmailInput" id="profileEmailLabel" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-gold-400 mb-1.5">Alamat E-mel</label>
+              <input type="email" id="profileEmailInput" placeholder="nama@email.com" class="w-full rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+            </div>
+            <div>
+              <label for="profilePasswordInput" id="profilePasswordLabel" class="block text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-gold-400 mb-1.5">Kata Laluan Akaun</label>
+              <input type="password" id="profilePasswordInput" placeholder="Minimum 6 aksara" class="w-full rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              ☁️ Guna e-mel & kata laluan yang sama di telefon kedua untuk segerakkan diari.
+            </p>
+            <button type="button" id="submitAccountAuthBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sage-800 to-sage-700 hover:from-sage-900 hover:to-sage-800 text-white text-xs font-extrabold shadow-sm border border-gold-400/30 transition">
+              🔑 Log Masuk & Segerakkan Awan
+            </button>
+          </div>
+        </div>
+
+        <!-- Logged-In: Active Cloud Sync Info & Logout -->
+        <div id="accountLoggedInBox" class="hidden space-y-3 pt-2 border-t border-sand-200/80 dark:border-slate-800">
+          <div class="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-900/25 border border-emerald-300/60 dark:border-emerald-700/50 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-emerald-900 dark:text-emerald-200">☁️ Cloud Sync Aktif (Merentas Peranti)</p>
+              <p id="profileUidText" class="text-[11px] text-emerald-700 dark:text-emerald-300 font-mono truncate mt-0.5">Akaun Disegerakkan</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="forceCloudSyncBtn" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+                🔄 Segerak Sekarang
+              </button>
+              <button type="button" id="logoutAccountBtn" class="px-3 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-200 transition">
+                Log Keluar
               </button>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Verse Display Box -->
-        <div id="quranDisplayCard" class="p-5 rounded-2xl bg-gradient-to-b from-parchment/80 to-cream border border-gold-300/60 space-y-4">
-          <div class="flex items-center justify-between text-xs text-sage-700 font-semibold">
-            <span id="verseRefLabel">Surah Al-Fatihah : Ayat 1</span>
-            <button onclick="copyVerseToDiary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sage-800 text-white hover:bg-sage-900 transition active:scale-95">
-              <i data-lucide="pen-line" class="w-3.5 h-3.5 text-gold-300"></i>
-              <span>Tulis Tadabbur</span>
-            </button>
+      <!-- Security & 6-Digit PIN + Fingerprint Management Card (App Lock Only) -->
+      <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-7 border border-gold-400/25 dark:border-slate-800 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="profileSecTag" class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Kunci Buka App (Peranti Ini)</span>
+            <h3 id="profileSecTitle" class="text-base sm:text-lg font-bold text-sage-900 dark:text-white mt-0.5">Kunci 6-Digit PIN & Cap Jari</h3>
           </div>
-          <p id="verseArabicText" class="font-arabic text-3xl text-right leading-loose text-sage-900" dir="rtl">
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-          </p>
-          <p id="verseTranslationText" class="text-sm font-serif text-slate-700 leading-relaxed border-t border-sage-200/70 pt-3">
-            “Dengan nama Allah, Yang Maha Pemurah, lagi Maha Mengasihani.”
-          </p>
+          <span id="profilePinStatusBadge" class="px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold">
+            Tidak Aktif
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="profileNewPinInput" id="profileNewPinLabel" class="block text-xs font-bold text-sage-700 dark:text-gold-400 mb-1">6-Digit PIN Baharu</label>
+            <input type="password" id="profileNewPinInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" class="w-full text-center tracking-[0.5em] text-base font-extrabold rounded-xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3 py-2.5 text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          </div>
+          <div>
+            <label for="profileConfirmPinInput" id="profileConfirmPinLabel" class="block text-xs font-bold text-sage-700 dark:text-gold-400 mb-1">Sahkan 6-Digit PIN</label>
+            <input type="password" id="profileConfirmPinInput" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" class="w-full text-center tracking-[0.5em] text-base font-extrabold rounded-xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 px-3 py-2.5 text-sage-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gold-400" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-gold-100/70 dark:bg-gold-500/10 border border-gold-400/30">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">👆</span>
+            <div>
+              <p id="profileBioTitle" class="text-xs sm:text-sm font-bold text-sage-900 dark:text-white">Pengesahan Cap Jari (Fingerprint)</p>
+              <p id="profileBioDesc" class="text-[11px] text-slate-600 dark:text-slate-300">Buka kunci pantas menggunakan biometrik telefon</p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="profileBioToggle" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sage-600"></div>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="profileSavePinBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sage-800 to-sage-700 hover:from-sage-900 hover:to-sage-800 text-white text-xs font-bold shadow-sm transition">
+            🔐 Simpan / Tukar PIN
+          </button>
+          <button type="button" id="profileLockNowBtn" class="hidden py-2.5 px-4 rounded-xl bg-gold-100 dark:bg-gold-500/20 text-gold-700 dark:text-gold-300 text-xs font-bold hover:bg-gold-200 transition">
+            🔒 Kunci App
+          </button>
+          <button type="button" id="profileDisablePinBtn" class="hidden py-2.5 px-4 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 transition">
+            Matikan PIN
+          </button>
+        </div>
+      </div>
+
+      <!-- More Settings & Backup / Restore Card -->
+      <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 sm:p-7 border border-gold-400/25 dark:border-slate-800 space-y-3.5">
+        <div>
+          <span id="profileMoreTag" class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Tetapan Tambahan & Sandaran</span>
+          <h3 id="profileMoreTitle" class="text-base sm:text-lg font-bold text-sage-900 dark:text-white mt-0.5">Pengurusan Aplikasi & Data</h3>
+        </div>
+
+        <div class="divide-y divide-sand-200/80 dark:divide-slate-800">
+          <!-- Open Reminder Settings -->
+          <button type="button" id="profileReminderRowBtn" class="w-full py-3 flex items-center justify-between text-left hover:opacity-80 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-sage-100 dark:bg-sage-900/70 flex items-center justify-center text-base">🔔</span>
+              <div>
+                <p id="profileRemRowTitle" class="text-xs sm:text-sm font-bold text-sage-900 dark:text-white">Peringatan Muhasabah Malam</p>
+                <p id="profileRemRowSub" class="text-[11px] text-slate-500 dark:text-slate-400">Jadual notifikasi 8:00, 9:00 & 10:00 malam</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-gold-600 dark:text-gold-400">Urus ›</span>
+          </button>
+
+          <!-- Export Backup -->
+          <button type="button" id="profileExportRowBtn" class="w-full py-3 flex items-center justify-between text-left hover:opacity-80 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-gold-100 dark:bg-gold-500/20 flex items-center justify-center text-base">💾</span>
+              <div>
+                <p id="profileExpRowTitle" class="text-xs sm:text-sm font-bold text-sage-900 dark:text-white">Muat Turun Sandaran Diari (.JSON)</p>
+                <p id="profileExpRowSub" class="text-[11px] text-slate-500 dark:text-slate-400">Simpan salinan semua catatan & gambar anda</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-sage-700 dark:text-gold-400">Eksport ›</span>
+          </button>
+
+          <!-- Import / Restore Backup -->
+          <label for="importBackupInput" class="w-full py-3 flex items-center justify-between text-left cursor-pointer hover:opacity-80 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-sage-100 dark:bg-sage-900/70 flex items-center justify-center text-base">📥</span>
+              <div>
+                <p id="profileImpRowTitle" class="text-xs sm:text-sm font-bold text-sage-900 dark:text-white">Pulihkan Sandaran Diari (.JSON)</p>
+                <p id="profileImpRowSub" class="text-[11px] text-slate-500 dark:text-slate-400">Muat naik semula fail sandaran terdahulu</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-sage-700 dark:text-gold-400">Import ›</span>
+            <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+          </label>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ========================================== -->
-  <!-- BOTTOM APP NAVIGATION BAR (NATIVE FEEL)    -->
-  <!-- ========================================== -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 glass-bottom-bar">
-    <div class="max-w-md mx-auto px-6 pt-2 flex items-center justify-around">
-      <button onclick="switchTab('write')" id="nav-write" class="nav-tab flex flex-col items-center gap-1 py-1 px-4 rounded-2xl text-sage-800 font-semibold transition">
-        <div class="nav-pill px-4 py-1 rounded-full bg-sage-800 text-white transition">
-          <i data-lucide="feather" class="w-5 h-5"></i>
-        </div>
-        <span class="text-[11px]" data-i18n="tabWrite">Tulis</span>
+  <!-- Fixed Bottom Navigation Bar (Write / History / Insights / Profile) -->
+  <nav aria-label="Navigasi Utama" class="glass-bottom-nav fixed bottom-0 inset-x-0 z-30 px-2.5 py-2 sm:py-2.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1">
+      <button type="button" data-tab="write" class="tab-btn active py-2 px-1.5 sm:px-3 rounded-2xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 bg-sage-800 dark:bg-sage-700 text-white shadow-sm">
+        <svg class="w-4 h-4 text-gold-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span id="tabWriteText" class="truncate">Tulis Diari</span>
       </button>
-
-      <button onclick="switchTab('list')" id="nav-list" class="nav-tab flex flex-col items-center gap-1 py-1 px-4 rounded-2xl text-slate-500 hover:text-sage-800 font-medium transition">
-        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
-          <i data-lucide="book-open" class="w-5 h-5"></i>
+      <button type="button" data-tab="history" class="tab-btn py-2 px-1.5 sm:px-3 rounded-2xl text-[11px] sm:text-xs font-semibold text-sage-700 dark:text-slate-300 hover:bg-sand-100/80 dark:hover:bg-slate-800/70 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span id="entryCountBadge" class="ml-1 text-[10px] font-extrabold bg-gold-200 dark:bg-gold-500/25 text-sage-900 dark:text-gold-300 px-1.5 py-0.2 rounded-full">0</span>
         </div>
-        <span class="text-[11px]" data-i18n="tabArchive">Diari Saya</span>
+        <span id="tabHistoryText" class="truncate">Diari Saya</span>
       </button>
-
-      <button onclick="switchTab('quran')" id="nav-quran" class="nav-tab flex flex-col items-center gap-1 py-1 px-4 rounded-2xl text-slate-500 hover:text-sage-800 font-medium transition">
-        <div class="nav-pill px-4 py-1 rounded-full bg-transparent transition">
-          <i data-lucide="book-open-check" class="w-5 h-5"></i>
-        </div>
-        <span class="text-[11px]" data-i18n="tabQuran">Tadabbur</span>
+      <button type="button" data-tab="insights" class="tab-btn py-2 px-1.5 sm:px-3 rounded-2xl text-[11px] sm:text-xs font-semibold text-sage-700 dark:text-slate-300 hover:bg-sand-100/80 dark:hover:bg-slate-800/70 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span id="tabInsightsText" class="truncate">Refleksi</span>
+      </button>
+      <button type="button" data-tab="profile" class="tab-btn py-2 px-1.5 sm:px-3 rounded-2xl text-[11px] sm:text-xs font-semibold text-sage-700 dark:text-slate-300 hover:bg-sand-100/80 dark:hover:bg-slate-800/70 transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="tabProfileText" class="truncate">Profil</span>
       </button>
     </div>
   </nav>
 
-  <!-- ========================================== -->
-  <!-- MODAL 1: FULL DIARY READER (BOTTOM SHEET)  -->
-  <!-- ========================================== -->
-  <div id="readerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-sage-200 max-h-[90vh] flex flex-col animate-sheet overflow-hidden">
-      <!-- Reader Header -->
-      <div class="px-6 py-4 bg-parchment/70 border-b border-sage-200/70 flex items-center justify-between">
+  <!-- MODAL: Read Full Entry & Share Card Generator -->
+  <div id="entryDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#132420] w-full max-w-lg rounded-3xl border border-gold-400/30 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-sand-200 dark:border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span id="readerMoodBadge" class="px-3 py-1 rounded-full bg-sage-800 text-white text-xs font-semibold">🌿 Bersyukur</span>
-          <span id="readerDateText" class="text-xs font-medium text-slate-500"></span>
+          <span id="modalMoodBadge" class="px-3 py-1 rounded-full bg-gold-100 dark:bg-gold-500/20 text-sage-900 dark:text-gold-300 text-xs font-bold">🌿 Tenang</span>
+          <span id="modalDateText" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
         </div>
-        <button onclick="closeReaderModal()" class="p-2 rounded-full hover:bg-slate-200/70 text-slate-600 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button type="button" id="closeDetailModalBtn" class="w-8 h-8 rounded-full bg-sand-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-sand-200">✕</button>
       </div>
-
-      <!-- Reader Body -->
-      <div class="p-6 overflow-y-auto space-y-5 flex-1">
-        <h3 id="readerTitle" class="font-serif font-bold text-xl sm:text-2xl text-sage-900 leading-snug"></h3>
-        <div id="readerContent" class="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-wrap font-serif"></div>
-
-        <div id="readerExtras" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-parchment">
-          <div id="readerGratitudeBox" class="p-3.5 rounded-2xl bg-sage-50 border border-sage-200/70">
-            <p class="text-[11px] font-bold text-sage-800 uppercase mb-1">Kesukuran</p>
-            <p id="readerGratitudeText" class="text-xs text-slate-700"></p>
-          </div>
-          <div id="readerDuaBox" class="p-3.5 rounded-2xl bg-gold-100/60 border border-gold-300/70">
-            <p class="text-[11px] font-bold text-gold-600 uppercase mb-1">Doa Khusus</p>
-            <p id="readerDuaText" class="text-xs text-slate-700"></p>
-          </div>
-        </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <h3 id="modalTitleText" class="text-lg font-extrabold text-sage-900 dark:text-white"></h3>
+        <p id="modalContentText" class="text-sm text-sage-800 dark:text-slate-200 whitespace-pre-line leading-relaxed"></p>
+        <img id="modalImageEl" src="" alt="" class="hidden w-full rounded-2xl max-h-64 object-cover border border-gold-400/30" />
+        <audio id="modalAudioEl" controls class="hidden w-full h-9"></audio>
       </div>
-
-      <!-- Reader Footer Actions -->
-      <div class="px-6 py-4 bg-cream border-t border-sage-200/70 flex items-center justify-between gap-2">
-        <button id="readerDeleteBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-          <span>Padam</span>
-        </button>
+      <div class="px-5 py-3.5 bg-sand-50 dark:bg-slate-900/60 border-t border-sand-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="modalStarBtn" class="px-3 py-2 rounded-xl bg-gold-100 dark:bg-gold-500/20 text-gold-700 dark:text-gold-300 text-xs font-bold">⭐ Semat</button>
         <div class="flex items-center gap-2">
-          <button id="readerCopyBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-parchment hover:bg-sage-100 text-sage-800 text-xs font-semibold transition">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>Salin</span>
-          </button>
-          <button id="readerEditBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold transition">
-            <i data-lucide="edit-3" class="w-4 h-4 text-gold-300"></i>
-            <span>Edit Catatan</span>
-          </button>
+          <button type="button" id="modalShareCardBtn" class="px-3.5 py-2 rounded-xl bg-sage-800 text-white text-xs font-bold hover:bg-sage-900">🖼️ Kad Kongsi</button>
+          <button type="button" id="modalEditBtn" class="px-3.5 py-2 rounded-xl bg-sand-200 dark:bg-slate-800 text-sage-900 dark:text-white text-xs font-bold">✏️ Sunting</button>
+          <button type="button" id="modalDeleteBtn" class="px-3.5 py-2 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 text-xs font-bold">🗑️ Padam</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL 2: CLOUD ACCOUNT & BACKUP            -->
-  <!-- ========================================== -->
-  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-sage-200 p-6 space-y-5 animate-sheet max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-parchment pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-sage-100 text-sage-800 flex items-center justify-center">
-            <i data-lucide="cloud" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="font-serif font-semibold text-base text-sage-900">Akaun &amp; Segerak Awan</h3>
-            <p class="text-[11px] text-slate-500">Segerak automatik antara telefon &amp; laptop</p>
-          </div>
+  <!-- MODAL: Nightly Muhasabah Reminder Settings -->
+  <div id="reminderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#132420] w-full max-w-md rounded-3xl p-6 border border-gold-400/30 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-sage-900 dark:text-white">🔔 Peringatan Muhasabah Malam</h3>
+        <button type="button" id="closeReminderModalBtn" class="w-8 h-8 rounded-full bg-sand-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        Aktifkan peringatan lembut setiap malam untuk meluangkan masa 5 minit menulis kesyukuran dan muhasabah diri.
+      </p>
+      <div class="space-y-2.5">
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">
+          <span class="text-xs font-bold">🌙 8:00 Malam (Selepas Isyak)</span>
+          <input type="checkbox" id="rem20" class="w-4 h-4 accent-sage-700" checked />
+        </label>
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">
+          <span class="text-xs font-bold">✨ 9:00 Malam (Waktu Tenang)</span>
+          <input type="checkbox" id="rem21" class="w-4 h-4 accent-sage-700" checked />
+        </label>
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">
+          <span class="text-xs font-bold">🤲 10:00 Malam (Sebelum Tidur)</span>
+          <input type="checkbox" id="rem22" class="w-4 h-4 accent-sage-700" />
+        </label>
+      </div>
+      <button type="button" id="saveRemindersBtn" class="w-full py-3 rounded-2xl bg-sage-800 text-white text-xs font-extrabold hover:bg-sage-900 transition">
+        Simpan Jadual Peringatan
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Security Setup (Quick PIN & Biometric Modal from Top Header) -->
+  <div id="securitySetupModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#132420] w-full max-w-md rounded-3xl p-6 border border-gold-400/35 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Kunci Buka App</span>
+          <h3 id="secModalTitle" class="text-lg font-extrabold text-sage-900 dark:text-white">Kunci 6-Digit PIN & Cap Jari</h3>
         </div>
-        <button onclick="closeAccountModal()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" id="closeSecModalBtn" class="w-8 h-8 rounded-full bg-sand-100 dark:bg-slate-800 font-bold">✕</button>
+      </div>
+
+      <div id="secStatusBox" class="p-3.5 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 flex items-center justify-between">
+        <div>
+          <p id="secStatusTitle" class="text-xs font-bold text-sage-900 dark:text-white">Kunci PIN Belum Diaktifkan</p>
+          <p id="secStatusDesc" class="text-[11px] text-slate-500 dark:text-slate-400">Lindungi catatan peribadi anda</p>
+        </div>
+        <span id="secStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Tidak Aktif</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-sage-700 dark:text-gold-400 mb-1">6-Digit PIN</label>
+          <input type="password" id="setupPinInput1" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full text-center tracking-[0.4em] font-extrabold rounded-xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-sage-700 dark:text-gold-400 mb-1">Sahkan PIN</label>
+          <input type="password" id="setupPinInput2" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full text-center tracking-[0.4em] font-extrabold rounded-xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 py-2.5 text-sm" />
+        </div>
+      </div>
+
+      <label class="flex items-center justify-between p-3 rounded-2xl bg-gold-100/70 dark:bg-gold-500/10 border border-gold-400/30 cursor-pointer">
+        <span class="text-xs font-bold text-sage-900 dark:text-white">👆 Aktifkan Pengesahan Cap Jari</span>
+        <input type="checkbox" id="setupBioCheckbox" class="w-4 h-4 accent-sage-700" />
+      </label>
+
+      <div id="secActiveActions" class="hidden flex gap-2">
+        <button type="button" id="lockAppNowBtn" class="flex-1 py-2.5 rounded-xl bg-gold-200 dark:bg-gold-500/20 text-sage-900 dark:text-gold-300 text-xs font-extrabold">
+          🔒 Kunci Sekarang
+        </button>
+        <button type="button" id="disablePinBtn" class="py-2.5 px-3.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 text-xs font-bold">
+          Matikan PIN
         </button>
       </div>
 
-      <!-- Current Account Info -->
-      <div class="p-4 rounded-2xl bg-sage-50/80 border border-sage-200 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-sage-800">Status Akaun Semasa</span>
-          <span id="modalCloudState" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Aktif</span>
-        </div>
-        <p id="modalUserEmail" class="text-xs font-medium text-slate-700">Mod Tetamu (Anonymous)</p>
-        <p id="modalUserUid" class="text-[10px] font-mono text-slate-400 break-all">UID: -</p>
+      <button type="button" id="savePinSetupBtn" class="w-full py-3 rounded-2xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-extrabold transition">
+        Simpan Tetapan Kunci
+      </button>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN LOCK OVERLAY: 6-Digit PIN & Biometric Fingerprint Unlock -->
+  <div id="pinLockOverlay" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-sage-900 via-[#152923] to-[#0D1917] text-white flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-xs text-center space-y-5">
+      <div class="w-16 h-16 mx-auto rounded-3xl bg-sage-800 border-2 border-gold-400/50 flex items-center justify-center shadow-lg">
+        <span class="text-3xl">🔒</span>
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold text-gold-200">Jurnal Qalbu Dikunci</h2>
+        <p id="pinLockPromptText" class="text-xs text-sage-200 mt-1">Masukkan 6-Digit PIN atau imbas cap jari untuk masuk</p>
       </div>
 
-      <!-- Email / Password Sync Form -->
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Log masuk atau daftar dengan <strong>Emel &amp; Kata Laluan yang sama</strong> di telefon dan laptop anda supaya semua diari disegerakkan secara langsung.
-        </p>
-        <div>
-          <label class="block text-xs font-semibold text-sage-800 mb-1">Alamat Emel</label>
-          <input type="email" id="authEmailInput" required placeholder="nama@emel.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-sage-800 mb-1">Kata Laluan (Min. 6 aksara)</label>
-          <input type="password" id="authPassInput" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-600" />
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button type="submit" onclick="setAuthMode('login')" class="flex-1 py-2.5 rounded-xl bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold transition">
-            Log Masuk &amp; Segerak
-          </button>
-          <button type="submit" onclick="setAuthMode('register')" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs font-semibold transition">
-            Daftar Akaun Baru
-          </button>
-        </div>
-      </form>
+      <!-- 6 PIN Dots -->
+      <div id="pinDotsRow" class="flex items-center justify-center gap-3 py-2">
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-gold-400/60 bg-transparent transition"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-gold-400/60 bg-transparent transition"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-gold-400/60 bg-transparent transition"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-gold-400/60 bg-transparent transition"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-gold-400/60 bg-transparent transition"></span>
+        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-gold-400/60 bg-transparent transition"></span>
+      </div>
 
-      <!-- Logout Button (shown when signed in with email) -->
-      <div id="logoutBox" class="hidden pt-1">
-        <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
-          Log Keluar Akaun Emel
+      <p id="pinErrorFeedback" class="text-xs font-bold text-rose-400 h-4"></p>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-3 pt-1">
+        <button type="button" data-digit="1" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">1</button>
+        <button type="button" data-digit="2" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">2</button>
+        <button type="button" data-digit="3" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">3</button>
+        <button type="button" data-digit="4" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">4</button>
+        <button type="button" data-digit="5" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">5</button>
+        <button type="button" data-digit="6" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">6</button>
+        <button type="button" data-digit="7" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">7</button>
+        <button type="button" data-digit="8" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">8</button>
+        <button type="button" data-digit="9" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">9</button>
+
+        <!-- Fingerprint Button -->
+        <button type="button" id="fingerprintUnlockBtn" class="h-14 rounded-2xl bg-gold-500/25 hover:bg-gold-500/40 border border-gold-400/50 active:scale-95 flex items-center justify-center text-2xl transition" title="Imbas Cap Jari">
+          👆
         </button>
-      </div>
-
-      <!-- Offline JSON Backup & Restore -->
-      <div class="border-t border-parchment pt-4 space-y-2.5">
-        <p class="text-xs font-semibold text-sage-800">Sandaran Manual (Fail JSON)</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="exportBackupJson()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-parchment hover:bg-sage-100 text-sage-900 text-xs font-semibold transition">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>Muat Turun (.json)</span>
-          </button>
-          <label class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-parchment hover:bg-sage-100 text-sage-900 text-xs font-semibold transition cursor-pointer">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>Pulihkan (.json)</span>
-            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
-          </label>
-        </div>
+        <button type="button" data-digit="0" class="pin-key h-14 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-extrabold transition">0</button>
+        <button type="button" id="pinBackspaceBtn" class="h-14 rounded-2xl bg-white/5 hover:bg-white/15 active:scale-95 text-base font-bold text-gold-300 transition">
+          ⌫
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+  <!-- Hidden Canvas for Generating Shareable Quote Card -->
+  <canvas id="shareCardCanvas" width="1080" height="1080" class="hidden"></canvas>
 
-  <!-- FIREBASE REALTIME DATABASE & APP LOGIC -->
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-sage-900 dark:bg-gold-400 text-white dark:text-sage-950 text-xs font-extrabold shadow-xl border border-gold-400/40 text-center max-w-[90vw]"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
       signInAnonymously,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      signOut
+      signInWithCustomToken,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getDatabase,
-      ref,
-      set,
-      remove,
-      onValue,
-      get,
-      off
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDi-RuWLl8hgyNVLMpYi2S0ja7qUBIXdOQ",
-      authDomain: "diary-59ee9.firebaseapp.com",
-      databaseURL: "https://diary-59ee9-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "diary-59ee9",
-      storageBucket: "diary-59ee9.firebasestorage.app",
-      messagingSenderId: "720407703073",
-      appId: "1:720407703073:web:46255346f94f5e6282bd60",
-      measurementId: "G-BHZX6GZ6VJ"
+    // =========================================================================
+    // 1. QURANIC VERSES & BILINGUAL DICTIONARY (BM / EN)
+    // =========================================================================
+    const QURAN_VERSES = [
+      {
+        ref: "Ar-Ra'd : 28",
+        arabic: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+        ms: "Ketahuilah dengan mengingati Allah itu, tenang tenteramlah hati manusia.",
+        en: "Unquestionably, by the remembrance of Allah hearts are assured."
+      },
+      {
+        ref: "Al-Insyirah : 5-6",
+        arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        ms: "Maka sesungguhnya bersama kesulitan itu ada kemudahan. Sesungguhnya bersama kesulitan itu ada kemudahan.",
+        en: "For indeed, with hardship will be ease. Indeed, with hardship will be ease."
+      },
+      {
+        ref: "Al-Baqarah : 152",
+        arabic: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
+        ms: "Oleh itu ingatlah kamu kepada-Ku, supaya Aku membalas kamu dengan kebaikan; dan bersyukurlah kamu kepada-Ku.",
+        en: "So remember Me; I will remember you. And be grateful to Me and do not deny Me."
+      },
+      {
+        ref: "Ibrahim : 7",
+        arabic: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
+        ms: "Demi sesungguhnya! Jika kamu bersyukur nescaya Aku akan tambahi nikmat-Ku kepada kamu.",
+        en: "If you are grateful, I will surely increase you in favor."
+      },
+      {
+        ref: "At-Talaq : 3",
+        arabic: "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",
+        ms: "Dan sesiapa berserah diri bulat-bulat kepada Allah, maka Allah cukuplah baginya.",
+        en: "And whoever relies upon Allah – then He is sufficient for him."
+      },
+      {
+        ref: "Ad-Duha : 5",
+        arabic: "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ",
+        ms: "Dan sesungguhnya Tuhanmu akan memberikanmu kejayaan dan kebahagiaan sehingga engkau berpuas hati.",
+        en: "And your Lord is going to give you, and you will be satisfied."
+      }
+    ];
+
+    const MOOD_META = {
+      Tenang: { emoji: "🌿", color: "#3D6B5E", en: "Peaceful" },
+      Syukur: { emoji: "🤲", color: "#BE964B", en: "Grateful" },
+      Bahagia: { emoji: "☀️", color: "#EAB308", en: "Joyful" },
+      Sebak: { emoji: "🌧️", color: "#3B82F6", en: "Emotional" },
+      Resah: { emoji: "🍃", color: "#64748B", en: "Anxious" },
+      Pengharapan: { emoji: "✨", color: "#8B5CF6", en: "Hopeful" }
     };
 
-    let app = null;
-    let auth = null;
-    let db = null;
-    let currentUser = null;
-    let activeDbRef = null;
-    let authActionMode = "login";
-
-    try {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getDatabase(app);
-    } catch (err) {
-      console.error("Firebase init error:", err);
-    }
-
-    const LOCAL_STORAGE_KEY = "jurnal_qalbu_entries_v2";
-    let diaryEntries = [];
-    let selectedMood = { label: "Bersyukur", icon: "🌿" };
-    let editingEntryId = null;
-    let currentLang = localStorage.getItem("jurnal_qalbu_lang") || "ms";
-
-    const translations = {
+    const I18N = {
       ms: {
-        headerSub: "Ruang Refleksi & Tadabbur",
-        dailyReminder: "Peringatan Hati",
-        dailyVerseTrans: "“Ketahuilah, hanya dengan mengingati Allah hati menjadi tenang.” (Surah Ar-Ra'd: 28)",
-        newEntryTitle: "Catatan Harian Baharu",
-        newEntrySub: "Luahkan rasa syukur, doa, dan muhasabah hari ini.",
-        moodLabel: "Keadaan Qalbu Hari Ini",
-        titleLabel: "Tajuk Catatan",
-        titlePlaceholder: "Contoh: Nikmat kesihatan dan ketenangan pagi ini...",
-        contentLabel: "Isi Luahan & Muhasabah",
-        contentPlaceholder: "Tuliskan apa yang terbuku di hati, nikmat yang disyukuri hari ini, atau doa yang ingin dipanjatkan kepada Allah...",
-        gratitudeLabel: "3 Perkara Disyukuri",
-        gratitudePlaceholder: "Keluarga, rezeki, iman...",
-        duaLabel: "Doa Khusus Hari Ini",
-        duaPlaceholder: "Ya Allah, tetapkan hatiku...",
-        saveBtn: "Simpan Catatan",
-        archiveTitle: "Arkib & Senarai Diari",
-        archiveSub: "Ketik mana-mana catatan untuk bacaan penuh.",
-        searchPlaceholder: "Cari tajuk, isi catatan, atau doa...",
-        quranTitle: "Tadabbur & Ayat Pilihan",
-        quranSub: "Pilih surah dan ayat untuk direnungkan serta disimpan ke dalam diari.",
-        tabWrite: "Tulis",
-        tabArchive: "Diari Saya",
-        tabQuran: "Tadabbur"
+        headerSubtitle: "Diari Harian & Tadabbur Jiwa",
+        greetingTitleMorning: "Selamat Pagi & Penuh Keberkatan",
+        greetingTitleAfternoon: "Selamat Petang & Ketenangan Jiwa",
+        greetingTitleNight: "Selamat Malam & Muhasabah Hati",
+        dailyTadabbur: "Tadabbur Hari Ini",
+        nextVerse: "🔄 Ayat Lain",
+        reflectVerse: "+ Tadabbur Ayat Ini",
+        tabWrite: "Tulis Diari",
+        tabHistory: "Diari Saya",
+        tabInsights: "Refleksi",
+        tabProfile: "Profil",
+        dateLabel: "Tarikh Catatan",
+        titleLabel: "Tajuk Ringkas (Pilihan)",
+        moodLabel: "Bagaimana Keadaan Hati Hari Ini?",
+        saveEntry: "Simpan Catatan ke Jurnal Qalbu",
+        updateEntry: "Kemaskini Catatan Diari",
+        secBadgeActive: "Aktif",
+        secBadgeInactive: "Tidak Aktif",
+        pinMismatchMsg: "Sila masukkan 6 digit nombor yang sepadan.",
+        toastSaved: "Alhamdulillah, catatan berjaya disimpan!",
+        toastUpdated: "Catatan berjaya dikemaskini!",
+        toastDeleted: "Catatan telah dipadam.",
+        toastPinSaved: "Kunci PIN 6-digit & Cap Jari berjaya diaktifkan!",
+        toastPinDisabled: "Kunci PIN telah dimatikan.",
+        toastFingerprintSuccess: "Pengesahan Cap Jari berjaya! Selamat masuk.",
+        toastFingerprintFallback: "Cap jari tidak tersedia pada pelayar ini. Sila masukkan 6-digit PIN.",
+        toastProfileSaved: "Berjaya log masuk & disegerakkan ke awan!",
+        toastImportSuccess: "Sandaran diari berjaya dipulihkan!",
+        toastImportError: "Fail sandaran tidak sah."
       },
       en: {
-        headerSub: "Reflection & Quranic Tadabbur",
-        dailyReminder: "Heart Reminder",
-        dailyVerseTrans: "“Verily, in the remembrance of Allah do hearts find rest.” (Surah Ar-Ra'd: 28)",
-        newEntryTitle: "New Daily Entry",
-        newEntrySub: "Express gratitude, supplications, and self-reflection today.",
-        moodLabel: "State of Heart Today",
-        titleLabel: "Entry Title",
-        titlePlaceholder: "E.g., Grateful for health and morning serenity...",
-        contentLabel: "Reflections & Thoughts",
-        contentPlaceholder: "Write what is in your heart, blessings you are grateful for today, or a dua you wish to make...",
-        gratitudeLabel: "3 Things I'm Grateful For",
-        gratitudePlaceholder: "Family, sustenance, faith...",
-        duaLabel: "Special Dua Today",
-        duaPlaceholder: "O Allah, keep my heart steadfast...",
-        saveBtn: "Save Entry",
-        archiveTitle: "Diary Archive & Entries",
-        archiveSub: "Tap any entry to open the full reading view.",
-        searchPlaceholder: "Search title, content, or dua...",
-        quranTitle: "Quran Tadabbur & Verses",
-        quranSub: "Select a Surah and verse to reflect upon and save to your journal.",
-        tabWrite: "Write",
-        tabArchive: "My Diary",
-        tabQuran: "Tadabbur"
+        headerSubtitle: "Daily Reflection & Quranic Journal",
+        greetingTitleMorning: "Good Morning & Blessed Day",
+        greetingTitleAfternoon: "Good Afternoon & Peaceful Soul",
+        greetingTitleNight: "Good Evening & Heart Reflection",
+        dailyTadabbur: "Today's Tadabbur",
+        nextVerse: "🔄 Another Verse",
+        reflectVerse: "+ Reflect on Verse",
+        tabWrite: "Write Entry",
+        tabHistory: "My Journal",
+        tabInsights: "Reflections",
+        tabProfile: "Profile",
+        dateLabel: "Entry Date",
+        titleLabel: "Short Title (Optional)",
+        moodLabel: "How Is Your Heart Feeling Today?",
+        saveEntry: "Save Entry to Jurnal Qalbu",
+        updateEntry: "Update Journal Entry",
+        secBadgeActive: "Active",
+        secBadgeInactive: "Inactive",
+        pinMismatchMsg: "Please enter matching 6-digit numbers.",
+        toastSaved: "Alhamdulillah, your entry has been saved!",
+        toastUpdated: "Journal entry updated!",
+        toastDeleted: "Entry deleted.",
+        toastPinSaved: "6-digit PIN & Fingerprint app lock activated!",
+        toastPinDisabled: "PIN lock disabled.",
+        toastFingerprintSuccess: "Fingerprint verified! Welcome back.",
+        toastFingerprintFallback: "Fingerprint unavailable in this browser. Please enter your 6-digit PIN.",
+        toastProfileSaved: "Signed in & synced to cloud!",
+        toastImportSuccess: "Journal backup restored successfully!",
+        toastImportError: "Invalid backup file."
       }
     };
+
+    // =========================================================================
+    // 2. APPLICATION STATE, FIREBASE CLOUD & LOCAL STORAGE KEYS
+    // =========================================================================
+    const LOCAL_STORAGE_KEY = "jurnal_qalbu_entries_v1";
+    const THEME_STORAGE_KEY = "jurnal_qalbu_theme";
+    const REMINDER_STORAGE_KEY = "jurnal_qalbu_reminders";
+    const SECURITY_STORAGE_KEY = "jurnal_qalbu_security_v1";
+    const PROFILE_STORAGE_KEY = "jurnal_qalbu_profile_v1";
+
+    let currentLang = "ms";
+    let currentAyahIndex = 0;
+    let selectedMood = "Tenang";
+    let isNewEntryStarred = false;
+    let attachedPhotoDataUrl = "";
+    let attachedAudioDataUrl = "";
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let activeFilter = "ALL";
+    let calendarViewDate = new Date();
+    let activeModalEntryId = null;
+    let pinEntryBuffer = "";
+    let authFormMode = "login"; // "login" | "register"
+
+    let entries = [];
+    let userProfile = { name: "", email: "", accountKey: "", loggedIn: false };
+    let securityConfig = { pin: "", biometricEnabled: false, credentialId: "" };
+
+    // Cloud Firestore State (RULE 1 & RULE 3 Compliant)
+    let db = null;
+    let auth = null;
+    let firebaseUser = null;
+    let unsubscribeEntriesSnapshot = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+
+    // =========================================================================
+    // 3. UTILITIES, PASSWORD HASHING & CLOUD SYNC HELPERS
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return "";
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      return dateObj.toLocaleDateString(currentLang === "ms" ? "ms-MY" : "en-US", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastNotification");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    async function sha256Hex(str) {
+      const data = new TextEncoder().encode(str);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function sanitizeEmailKey(email) {
+      return email.trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+    }
 
     function loadLocalEntries() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        diaryEntries = raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        diaryEntries = [];
+        entries = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(entries)) entries = [];
+      } catch {
+        entries = [];
       }
-      renderDiaryList();
-      updateInsights();
+      entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
-    function saveLocalEntries() {
+    function saveLocalEntries(list) {
       try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(diaryEntries));
-      } catch (e) {
-        console.warn("Local storage save warning:", e);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.warn("Storage quota warning:", err);
       }
     }
 
-    function setCloudStatus(state, message) {
-      const dot = document.getElementById("cloudDot");
-      const badge = document.getElementById("cloudBadgeText");
-      const detail = document.getElementById("cloudStatusDetail");
-      const modalState = document.getElementById("modalCloudState");
+    async function initCloudBackend() {
+      try {
+        if (typeof __firebase_config === "undefined") return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
 
-      if (state === "active") {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
-        badge.textContent = "Awan Aktif";
-        if (detail) detail.innerHTML = `<span class="text-emerald-700 font-semibold">☁️ Realtime Cloud Aktif</span> • ${message}`;
-        if (modalState) {
-          modalState.textContent = "Awan Aktif";
-          modalState.className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold";
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
         }
-      } else if (state === "syncing") {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping";
-        badge.textContent = "Menyegerak...";
-        if (detail) detail.textContent = `Status Awan: ${message}`;
-      } else {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-        badge.textContent = "Luar Talian";
-        if (detail) detail.innerHTML = `<span class="text-rose-600 font-semibold">⚠️ Mod Tempatan</span> • ${message}`;
-        if (modalState) {
-          modalState.textContent = "Mod Tempatan";
-          modalState.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold";
-        }
-      }
-    }
 
-    function subscribeUserRealtimeDb(user) {
-      if (!db || !user) return;
-      if (activeDbRef) {
-        off(activeDbRef);
-      }
-
-      const userDiariesRef = ref(db, `users/${user.uid}/diaries`);
-      activeDbRef = userDiariesRef;
-
-      setCloudStatus("syncing", "Menyambung ke Realtime Cloud...");
-
-      onValue(
-        userDiariesRef,
-        async (snapshot) => {
-          const cloudObj = snapshot.val() || {};
-          const cloudList = Object.values(cloudObj);
-
-          const cloudMap = new Map(cloudList.map((item) => [item.id, item]));
-
-          for (const localItem of diaryEntries) {
-            const existing = cloudMap.get(localItem.id);
-            if (!existing || (localItem.updatedAt || 0) > (existing.updatedAt || 0)) {
-              cloudMap.set(localItem.id, localItem);
-              try {
-                await set(ref(db, `users/${user.uid}/diaries/${localItem.id}`), localItem);
-              } catch (writeErr) {
-                console.error("Realtime write sync error:", writeErr);
-              }
-            }
+        onAuthStateChanged(auth, (user) => {
+          firebaseUser = user;
+          if (user && userProfile.loggedIn && userProfile.accountKey) {
+            attachCloudEntriesListener();
           }
+          renderProfileUI();
+        });
+      } catch (err) {
+        console.warn("Cloud init fallback to device storage:", err);
+      }
+    }
 
-          diaryEntries = Array.from(cloudMap.values()).sort((a, b) => {
-            return (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0);
+    function attachCloudEntriesListener() {
+      if (!db || !firebaseUser || !userProfile.loggedIn || !userProfile.accountKey) return;
+      if (unsubscribeEntriesSnapshot) {
+        unsubscribeEntriesSnapshot();
+        unsubscribeEntriesSnapshot = null;
+      }
+
+      // RULE 1 & RULE 2: Simple collection query on /artifacts/{appId}/public/data/{collectionName}
+      const colName = `qalbu_entries_${userProfile.accountKey}`;
+      const colRef = collection(db, "artifacts", appId, "public", "data", colName);
+
+      unsubscribeEntriesSnapshot = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const cloudMap = new Map();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.id) cloudMap.set(data.id, data);
           });
 
-          saveLocalEntries();
-          renderDiaryList();
-          updateInsights();
+          // Merge local entries that haven't been pushed yet
+          entries.forEach((localItem) => {
+            if (localItem && localItem.id && !cloudMap.has(localItem.id)) {
+              cloudMap.set(localItem.id, localItem);
+              pushEntryToCloud(localItem);
+            }
+          });
 
-          const label = user.email ? user.email : "Akaun Tetamu";
-          setCloudStatus("active", `${diaryEntries.length} rekod di awan (${label})`);
+          entries = Array.from(cloudMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocalEntries(entries);
+          renderAll();
         },
-        (error) => {
-          console.error("Realtime DB Error:", error);
-          setCloudStatus("error", `Ralat Awan: ${error.code || error.message}`);
+        (err) => {
+          console.warn("Cloud snapshot error:", err);
         }
       );
     }
 
-    window.manualSyncCloud = async function () {
-      const icon = document.getElementById("syncIcon");
-      if (icon) icon.classList.add("animate-spin");
-
+    async function pushEntryToCloud(entry) {
+      if (!db || !firebaseUser || !userProfile.loggedIn || !userProfile.accountKey) return;
       try {
-        if (!auth || !auth.currentUser) {
-          showToast("Sila tunggu sambungan akaun atau log masuk.", "info");
-          return;
-        }
-        const uid = auth.currentUser.uid;
-        const userDiariesRef = ref(db, `users/${uid}/diaries`);
-        const snap = await get(userDiariesRef);
-        const cloudObj = snap.val() || {};
-        const cloudMap = new Map(Object.values(cloudObj).map((item) => [item.id, item]));
-
-        for (const item of diaryEntries) {
-          const existing = cloudMap.get(item.id);
-          if (!existing || (item.updatedAt || 0) > (existing.updatedAt || 0)) {
-            cloudMap.set(item.id, item);
-            await set(ref(db, `users/${uid}/diaries/${item.id}`), item);
-          }
-        }
-
-        diaryEntries = Array.from(cloudMap.values()).sort((a, b) => {
-          return (b.date || "").localeCompare(a.date || "") || (b.updatedAt || 0) - (a.updatedAt || 0);
-        });
-        saveLocalEntries();
-        renderDiaryList();
-        updateInsights();
-
-        const label = auth.currentUser.email || "Akaun Tetamu";
-        setCloudStatus("active", `${diaryEntries.length} rekod di awan (${label})`);
-        showToast("Segerak awan berjaya dikemas kini!", "success");
+        const colName = `qalbu_entries_${userProfile.accountKey}`;
+        const docRef = doc(db, "artifacts", appId, "public", "data", colName, entry.id);
+        await setDoc(docRef, entry);
       } catch (err) {
-        console.error("Manual sync failed:", err);
-        setCloudStatus("error", err.message);
-        showToast("Gagal menyegerak: " + err.message, "error");
-      } finally {
-        if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 500);
+        console.warn("Failed pushing entry to cloud:", err);
       }
-    };
-
-    if (auth) {
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          currentUser = user;
-          updateAccountModalUI(user);
-          subscribeUserRealtimeDb(user);
-        } else {
-          try {
-            await signInAnonymously(auth);
-          } catch (e) {
-            console.warn("Anonymous sign-in fallback:", e);
-            setCloudStatus("error", "Sila log masuk di menu Akaun");
-          }
-        }
-      });
     }
 
-    function updateAccountModalUI(user) {
-      const emailEl = document.getElementById("modalUserEmail");
-      const uidEl = document.getElementById("modalUserUid");
-      const logoutBox = document.getElementById("logoutBox");
+    async function deleteEntryFromCloud(entryId) {
+      if (!db || !firebaseUser || !userProfile.loggedIn || !userProfile.accountKey) return;
+      try {
+        const colName = `qalbu_entries_${userProfile.accountKey}`;
+        const docRef = doc(db, "artifacts", appId, "public", "data", colName, entryId);
+        await deleteDoc(docRef);
+      } catch (err) {
+        console.warn("Failed deleting entry from cloud:", err);
+      }
+    }
 
-      if (user && user.email) {
-        emailEl.textContent = `Emel: ${user.email}`;
-        logoutBox.classList.remove("hidden");
+    // =========================================================================
+    // 4. PROFILE, EMAIL + PASSWORD ACCOUNT AUTH, THEME & GREETING
+    // =========================================================================
+    function loadUserProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) userProfile = { ...userProfile, ...JSON.parse(raw) };
+      } catch {}
+      renderProfileUI();
+    }
+
+    function saveUserProfile() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+      } catch {}
+      renderProfileUI();
+    }
+
+    function setAuthFormMode(mode) {
+      authFormMode = mode;
+      const loginTab = document.getElementById("authTabLoginBtn");
+      const regTab = document.getElementById("authTabRegisterBtn");
+      const nameWrap = document.getElementById("authNameFieldWrap");
+      const submitBtn = document.getElementById("submitAccountAuthBtn");
+
+      if (mode === "register") {
+        regTab.classList.add("bg-sage-800", "text-white", "shadow-sm");
+        regTab.classList.remove("text-sage-700", "dark:text-slate-300");
+        loginTab.classList.remove("bg-sage-800", "text-white", "shadow-sm");
+        loginTab.classList.add("text-sage-700", "dark:text-slate-300");
+        nameWrap.classList.remove("hidden");
+        submitBtn.textContent = currentLang === "ms" ? "✨ Daftar & Segerakkan Awan" : "✨ Register & Sync Cloud";
       } else {
-        emailEl.textContent = "Mod Tetamu (Log masuk emel untuk kongsi antara peranti)";
-        logoutBox.classList.add("hidden");
+        loginTab.classList.add("bg-sage-800", "text-white", "shadow-sm");
+        loginTab.classList.remove("text-sage-700", "dark:text-slate-300");
+        regTab.classList.remove("bg-sage-800", "text-white", "shadow-sm");
+        regTab.classList.add("text-sage-700", "dark:text-slate-300");
+        nameWrap.classList.add("hidden");
+        submitBtn.textContent = currentLang === "ms" ? "🔑 Log Masuk & Segerakkan Awan" : "🔑 Sign In & Sync Cloud";
       }
-      uidEl.textContent = `UID: ${user ? user.uid : "-"}`;
     }
 
-    window.selectMood = function (label, icon) {
-      selectedMood = { label, icon };
-      document.querySelectorAll(".mood-btn").forEach((btn) => {
-        const isSelected = btn.getAttribute("data-mood") === label;
-        if (isSelected) {
-          btn.className = "mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-sage-800 text-white border-sage-800 shadow-xs";
-        } else {
-          btn.className = "mood-btn flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition active:scale-95 bg-parchment/70 text-sage-800 border-sage-200 hover:bg-sage-50";
-        }
-      });
-    };
+    async function handleAccountLoginOrRegister() {
+      const email = document.getElementById("profileEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("profilePasswordInput").value;
+      const nameInputVal = document.getElementById("profileNameInput").value.trim();
 
-    window.updateWordCount = function () {
-      const text = document.getElementById("entryContent").value.trim();
-      const words = text ? text.split(/\s+/).length : 0;
-      document.getElementById("wordCountBadge").textContent = `${words} patah perkataan`;
-    };
-
-    window.saveDiaryEntry = async function () {
-      const dateVal = document.getElementById("entryDate").value || new Date().toISOString().split("T")[0];
-      const titleVal = document.getElementById("entryTitle").value.trim();
-      const contentVal = document.getElementById("entryContent").value.trim();
-      const gratitudeVal = document.getElementById("entryGratitude").value.trim();
-      const duaVal = document.getElementById("entryDua").value.trim();
-
-      if (!titleVal && !contentVal) {
-        showToast("Sila tulis sekurang-kurangnya tajuk atau isi catatan.", "error");
+      if (!email || !email.includes("@")) {
+        showToast(currentLang === "ms" ? "Sila masukkan alamat e-mel yang sah." : "Please enter a valid email address.");
+        return;
+      }
+      if (!password || password.length < 6) {
+        showToast(currentLang === "ms" ? "Kata laluan mestilah sekurang-kurangnya 6 aksara." : "Password must be at least 6 characters.");
         return;
       }
 
-      const entryId = editingEntryId || `entry_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const entryObj = {
-        id: entryId,
-        date: dateVal,
-        mood: selectedMood.label,
-        moodIcon: selectedMood.icon,
-        title: titleVal || "Catatan Tanpa Tajuk",
-        content: contentVal,
-        gratitude: gratitudeVal,
-        dua: duaVal,
-        updatedAt: Date.now()
-      };
+      const btn = document.getElementById("submitAccountAuthBtn");
+      btn.disabled = true;
+      btn.textContent = currentLang === "ms" ? "Menyambung..." : "Connecting...";
 
-      const idx = diaryEntries.findIndex((e) => e.id === entryId);
-      if (idx > -1) {
-        diaryEntries[idx] = entryObj;
-      } else {
-        diaryEntries.unshift(entryObj);
-      }
+      try {
+        const emailKey = sanitizeEmailKey(email);
+        const passHash = await sha256Hex(`${email}:${password}`);
 
-      saveLocalEntries();
-      renderDiaryList();
-      updateInsights();
-      resetEditor();
+        if (db && firebaseUser) {
+          const accountDocRef = doc(db, "artifacts", appId, "public", "data", "qalbu_accounts", emailKey);
+          const snap = await getDoc(accountDocRef);
 
-      if (db && auth && auth.currentUser) {
-        try {
-          await set(ref(db, `users/${auth.currentUser.uid}/diaries/${entryId}`), entryObj);
-          showToast("Catatan disimpan & disegerak ke awan!", "success");
-        } catch (err) {
-          console.error("Save to cloud failed:", err);
-          showToast("Disimpan di peranti (Gagal muat naik awan).", "info");
+          if (authFormMode === "register") {
+            if (snap.exists()) {
+              showToast(currentLang === "ms" ? "E-mel ini sudah berdaftar. Sila guna tab Log Masuk." : "Email already registered. Please sign in.");
+              setAuthFormMode("login");
+              return;
+            }
+            const chosenName = nameInputVal || email.split("@")[0];
+            await setDoc(accountDocRef, {
+              email,
+              name: chosenName,
+              passHash,
+              createdAt: Date.now()
+            });
+            userProfile = { name: chosenName, email, accountKey: emailKey, loggedIn: true };
+          } else {
+            if (!snap.exists()) {
+              showToast(currentLang === "ms" ? "Akaun tidak ditemui. Sila daftar akaun baharu dahulu." : "Account not found. Please register first.");
+              setAuthFormMode("register");
+              return;
+            }
+            const data = snap.data();
+            if (data.passHash !== passHash) {
+              showToast(currentLang === "ms" ? "Kata laluan tidak tepat. Sila cuba lagi." : "Incorrect password. Please try again.");
+              return;
+            }
+            userProfile = {
+              name: data.name || email.split("@")[0],
+              email,
+              accountKey: emailKey,
+              loggedIn: true
+            };
+          }
+
+          saveUserProfile();
+          document.getElementById("profilePasswordInput").value = "";
+          attachCloudEntriesListener();
+          showToast(I18N[currentLang].toastProfileSaved);
+        } else {
+          // Offline / Standalone device fallback
+          const chosenName = nameInputVal || userProfile.name || email.split("@")[0];
+          userProfile = { name: chosenName, email, accountKey: emailKey, loggedIn: true };
+          saveUserProfile();
+          document.getElementById("profilePasswordInput").value = "";
+          showToast(I18N[currentLang].toastProfileSaved);
         }
-      } else {
-        showToast("Catatan disimpan di peranti!", "success");
+      } catch (err) {
+        console.warn("Auth error:", err);
+        showToast(currentLang === "ms" ? "Ralat sambungan. Cuba lagi sebentar." : "Connection error. Please try again.");
+      } finally {
+        btn.disabled = false;
+        setAuthFormMode(authFormMode);
       }
+    }
 
-      switchTab("list");
-    };
+    function logoutUserAccount() {
+      if (unsubscribeEntriesSnapshot) {
+        unsubscribeEntriesSnapshot();
+        unsubscribeEntriesSnapshot = null;
+      }
+      userProfile = { name: "", email: "", accountKey: "", loggedIn: false };
+      saveUserProfile();
+      showToast(currentLang === "ms" ? "Anda telah log keluar daripada akaun e-mel." : "Signed out from email account.");
+    }
 
-    window.resetEditor = function () {
-      editingEntryId = null;
-      document.getElementById("entryTitle").value = "";
-      document.getElementById("entryContent").value = "";
-      document.getElementById("entryGratitude").value = "";
-      document.getElementById("entryDua").value = "";
-      document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
-      document.getElementById("editorHeading").textContent = currentLang === "ms" ? "Catatan Harian Baharu" : "New Daily Entry";
-      document.getElementById("saveBtnLabel").textContent = currentLang === "ms" ? "Simpan Catatan" : "Save Entry";
-      document.getElementById("cancelEditBtn").classList.add("hidden");
-      selectMood("Bersyukur", "🌿");
-      updateWordCount();
-    };
+    function renderProfileUI() {
+      const isLogged = Boolean(userProfile.loggedIn && userProfile.email);
+      const displayName = userProfile.name.trim() || (currentLang === "ms" ? "Hamba Allah" : "Servant of Allah");
+      const displayEmail = isLogged
+        ? userProfile.email
+        : (currentLang === "ms" ? "Belum log masuk e-mel" : "Not signed in with email");
+      const initials = displayName
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join("") || "JQ";
 
-    window.editEntry = function (id) {
-      const entry = diaryEntries.find((e) => e.id === id);
-      if (!entry) return;
+      const avatarEl = document.getElementById("profileAvatarBadge");
+      const nameEl = document.getElementById("profileDisplayName");
+      const emailEl = document.getElementById("profileDisplayEmail");
+      const pillEl = document.getElementById("profileAccountTypePill");
+      const authBox = document.getElementById("accountAuthBox");
+      const loggedBox = document.getElementById("accountLoggedInBox");
+      const uidEl = document.getElementById("profileUidText");
+      const syncText = document.getElementById("syncStatusText");
 
-      closeReaderModal();
-      editingEntryId = entry.id;
-      document.getElementById("entryDate").value = entry.date || "";
-      document.getElementById("entryTitle").value = entry.title || "";
-      document.getElementById("entryContent").value = entry.content || "";
-      document.getElementById("entryGratitude").value = entry.gratitude || "";
-      document.getElementById("entryDua").value = entry.dua || "";
-      selectMood(entry.mood || "Bersyukur", entry.moodIcon || "🌿");
-      updateWordCount();
+      if (avatarEl) avatarEl.textContent = initials;
+      if (nameEl) nameEl.textContent = displayName;
+      if (emailEl) emailEl.textContent = displayEmail;
 
-      document.getElementById("editorHeading").textContent = "Kemaskini Catatan Diari";
-      document.getElementById("saveBtnLabel").textContent = "Simpan Perubahan";
-      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      if (isLogged) {
+        if (pillEl) {
+          pillEl.textContent = currentLang === "ms" ? "☁️ Disegerakkan" : "☁️ Synced";
+          pillEl.className = "px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold border border-emerald-300/60 dark:border-emerald-700 shrink-0";
+        }
+        if (authBox) authBox.classList.add("hidden");
+        if (loggedBox) loggedBox.classList.remove("hidden");
+        if (uidEl) uidEl.textContent = `E-mel: ${userProfile.email}`;
+        if (syncText) syncText.textContent = userProfile.email;
+      } else {
+        if (pillEl) {
+          pillEl.textContent = currentLang === "ms" ? "Belum Log Masuk" : "Not Signed In";
+          pillEl.className = "px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-[11px] font-bold border border-amber-300/60 dark:border-amber-700 shrink-0";
+        }
+        if (authBox) authBox.classList.remove("hidden");
+        if (loggedBox) loggedBox.classList.add("hidden");
+        if (syncText) syncText.textContent = currentLang === "ms" ? "Log Masuk E-mel" : "Sign In Email";
+      }
+    }
 
-      switchTab("write");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      const hour = new Date().getHours();
+      const shouldBeDark = saved ? saved === "dark" : (hour >= 19 || hour < 6);
+      document.documentElement.classList.toggle("dark", shouldBeDark);
+    }
 
-    window.deleteEntry = async function (id) {
-      diaryEntries = diaryEntries.filter((e) => e.id !== id);
-      saveLocalEntries();
-      renderDiaryList();
-      updateInsights();
-      closeReaderModal();
+    function updateGreetingAndDate() {
+      const hour = new Date().getHours();
+      const t = I18N[currentLang];
+      const titleEl = document.getElementById("greetingTitle");
+      if (hour < 12) titleEl.textContent = t.greetingTitleMorning;
+      else if (hour < 18) titleEl.textContent = t.greetingTitleAfternoon;
+      else titleEl.textContent = t.greetingTitleNight;
 
-      if (db && auth && auth.currentUser) {
-        try {
-          await remove(ref(db, `users/${auth.currentUser.uid}/diaries/${id}`));
-        } catch (e) {
-          console.error("Cloud delete error:", e);
+      const now = new Date();
+      document.getElementById("todayDateDisplay").textContent = now.toLocaleDateString(
+        currentLang === "ms" ? "ms-MY" : "en-US",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+      );
+    }
+
+    function applyLanguage() {
+      const t = I18N[currentLang];
+      document.getElementById("langToggleBtn").textContent = currentLang.toUpperCase();
+      document.getElementById("headerSubtitle").textContent = t.headerSubtitle;
+      document.getElementById("dailyTadabburLabel").innerHTML = `<span>📖</span> ${t.dailyTadabbur}`;
+      document.getElementById("nextAyahBtn").textContent = t.nextVerse;
+      document.getElementById("reflectAyahBtn").textContent = t.reflectVerse;
+      document.getElementById("tabWriteText").textContent = t.tabWrite;
+      document.getElementById("tabHistoryText").textContent = t.tabHistory;
+      document.getElementById("tabInsightsText").textContent = t.tabInsights;
+      document.getElementById("tabProfileText").textContent = t.tabProfile;
+      document.getElementById("dateLabel").textContent = t.dateLabel;
+      document.getElementById("titleLabel").textContent = t.titleLabel;
+      document.getElementById("moodLabel").textContent = t.moodLabel;
+      document.getElementById("saveEntryText").textContent = document.getElementById("editingEntryId").value ? t.updateEntry : t.saveEntry;
+      updateGreetingAndDate();
+      renderCurrentAyah();
+      renderProfileUI();
+      updateSecurityHeaderUI();
+      renderAll();
+    }
+
+    function renderCurrentAyah() {
+      const verse = QURAN_VERSES[currentAyahIndex % QURAN_VERSES.length];
+      document.getElementById("ayahRefBadge").textContent = verse.ref;
+      document.getElementById("ayahArabic").textContent = verse.arabic;
+      document.getElementById("ayahTranslation").textContent = `"${verse[currentLang]}"`;
+    }
+
+    // =========================================================================
+    // 5. 6-DIGIT PIN & FINGERPRINT BIOMETRIC LOCK SYSTEM
+    // =========================================================================
+    function loadSecurityConfig() {
+      try {
+        const raw = localStorage.getItem(SECURITY_STORAGE_KEY);
+        if (raw) securityConfig = { ...securityConfig, ...JSON.parse(raw) };
+      } catch {}
+      updateSecurityHeaderUI();
+    }
+
+    function saveSecurityConfig() {
+      try {
+        localStorage.setItem(SECURITY_STORAGE_KEY, JSON.stringify(securityConfig));
+      } catch {}
+      updateSecurityHeaderUI();
+    }
+
+    function updateSecurityHeaderUI() {
+      const hasPin = Boolean(securityConfig.pin && securityConfig.pin.length === 6);
+      const t = I18N[currentLang];
+
+      const headerIcon = document.getElementById("headerPinIcon");
+      const headerLabel = document.getElementById("headerPinLabel");
+      if (headerIcon) headerIcon.textContent = hasPin ? "🔒" : "🔓";
+      if (headerLabel) headerLabel.textContent = hasPin ? (currentLang === "ms" ? "Kunci" : "Lock") : "PIN";
+
+      // Sync Setup Modal UI
+      const statusTitle = document.getElementById("secStatusTitle");
+      const statusDesc = document.getElementById("secStatusDesc");
+      const statusBadge = document.getElementById("secStatusBadge");
+      const activeActions = document.getElementById("secActiveActions");
+      const bioCheckbox = document.getElementById("setupBioCheckbox");
+      if (bioCheckbox) bioCheckbox.checked = Boolean(securityConfig.biometricEnabled);
+
+      if (statusTitle && statusDesc && statusBadge && activeActions) {
+        if (hasPin) {
+          statusTitle.textContent = currentLang === "ms" ? "Kunci PIN 6-Digit Aktif" : "6-Digit PIN Active";
+          statusDesc.textContent = securityConfig.biometricEnabled
+            ? (currentLang === "ms" ? "PIN & Cap Jari diaktifkan" : "PIN & Fingerprint enabled")
+            : (currentLang === "ms" ? "Dilindungi kata laluan 6-digit" : "Protected by 6-digit passcode");
+          statusBadge.textContent = t.secBadgeActive;
+          statusBadge.className = "px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold";
+          activeActions.classList.remove("hidden");
+        } else {
+          statusTitle.textContent = currentLang === "ms" ? "Kunci PIN Belum Diaktifkan" : "PIN Lock Not Active";
+          statusDesc.textContent = currentLang === "ms" ? "Lindungi catatan peribadi anda" : "Protect your personal entries";
+          statusBadge.textContent = t.secBadgeInactive;
+          statusBadge.className = "px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-[11px] font-bold";
+          activeActions.classList.add("hidden");
         }
       }
-      showToast("Catatan telah dipadam.", "info");
-    };
 
-    window.renderDiaryList = function () {
-      const container = document.getElementById("diaryListContainer");
-      const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
-      const moodFilter = document.getElementById("moodFilter")?.value || "ALL";
+      // Sync Profile Tab Security UI
+      const profileBioToggle = document.getElementById("profileBioToggle");
+      if (profileBioToggle) profileBioToggle.checked = Boolean(securityConfig.biometricEnabled);
 
-      const filtered = diaryEntries.filter((item) => {
-        const matchesMood = moodFilter === "ALL" || item.mood === moodFilter;
-        const matchesQuery =
-          !query ||
-          (item.title || "").toLowerCase().includes(query) ||
-          (item.content || "").toLowerCase().includes(query) ||
-          (item.dua || "").toLowerCase().includes(query);
-        return matchesMood && matchesQuery;
+      const profilePinBadge = document.getElementById("profilePinStatusBadge");
+      const profileLockBtn = document.getElementById("profileLockNowBtn");
+      const profileDisableBtn = document.getElementById("profileDisablePinBtn");
+      if (profilePinBadge && profileLockBtn && profileDisableBtn) {
+        if (hasPin) {
+          profilePinBadge.textContent = t.secBadgeActive;
+          profilePinBadge.className = "px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold";
+          profileLockBtn.classList.remove("hidden");
+          profileDisableBtn.classList.remove("hidden");
+        } else {
+          profilePinBadge.textContent = t.secBadgeInactive;
+          profilePinBadge.className = "px-3 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold";
+          profileLockBtn.classList.add("hidden");
+          profileDisableBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    function showPinLockScreen() {
+      if (!securityConfig.pin || securityConfig.pin.length !== 6) return;
+      pinEntryBuffer = "";
+      updatePinDotsUI();
+      document.getElementById("pinErrorFeedback").textContent = "";
+      const fpBtn = document.getElementById("fingerprintUnlockBtn");
+      if (fpBtn) {
+        fpBtn.classList.toggle("opacity-40", !securityConfig.biometricEnabled);
+      }
+      document.getElementById("pinLockOverlay").classList.remove("hidden");
+    }
+
+    function updatePinDotsUI() {
+      const dots = document.querySelectorAll("#pinDotsRow .pin-dot");
+      dots.forEach((dot, idx) => {
+        if (idx < pinEntryBuffer.length) {
+          dot.classList.add("bg-gold-400", "border-gold-300", "scale-110");
+          dot.classList.remove("bg-transparent");
+        } else {
+          dot.classList.remove("bg-gold-400", "border-gold-300", "scale-110");
+          dot.classList.add("bg-transparent");
+        }
+      });
+    }
+
+    function handlePinDigitInput(digit) {
+      if (pinEntryBuffer.length >= 6) return;
+      pinEntryBuffer += digit;
+      updatePinDotsUI();
+      document.getElementById("pinErrorFeedback").textContent = "";
+
+      if (pinEntryBuffer.length === 6) {
+        if (pinEntryBuffer === securityConfig.pin) {
+          setTimeout(() => {
+            document.getElementById("pinLockOverlay").classList.add("hidden");
+            pinEntryBuffer = "";
+            updatePinDotsUI();
+          }, 150);
+        } else {
+          document.getElementById("pinErrorFeedback").textContent =
+            currentLang === "ms" ? "PIN tidak tepat. Sila cuba lagi." : "Incorrect PIN. Please try again.";
+          setTimeout(() => {
+            pinEntryBuffer = "";
+            updatePinDotsUI();
+          }, 400);
+        }
+      }
+    }
+
+    async function registerDeviceBiometric() {
+      try {
+        if (window.PublicKeyCredential && navigator.credentials) {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const userId = new Uint8Array(16);
+          crypto.getRandomValues(userId);
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: "Jurnal Qalbu" },
+              user: { id: userId, name: "qalbu@user", displayName: "Jurnal Qalbu User" },
+              pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+              authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+              timeout: 30000
+            }
+          });
+          if (cred && cred.rawId) {
+            securityConfig.credentialId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+          }
+        }
+      } catch (err) {
+        console.warn("WebAuthn registration fallback:", err);
+      }
+    }
+
+    async function attemptFingerprintUnlock() {
+      if (!securityConfig.biometricEnabled) {
+        showToast(I18N[currentLang].toastFingerprintFallback);
+        return;
+      }
+      try {
+        // Native Capacitor Biometric Plugin Support
+        if (window.Capacitor?.Plugins?.BiometricAuth) {
+          await window.Capacitor.Plugins.BiometricAuth.authenticate({
+            reason: "Sahkan cap jari untuk membuka Jurnal Qalbu"
+          });
+          document.getElementById("pinLockOverlay").classList.add("hidden");
+          showToast(I18N[currentLang].toastFingerprintSuccess);
+          return;
+        }
+
+        // WebAuthn Platform Authenticator Support
+        if (window.PublicKeyCredential && navigator.credentials && securityConfig.credentialId) {
+          const rawId = Uint8Array.from(atob(securityConfig.credentialId), (c) => c.charCodeAt(0));
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: rawId, type: "public-key" }],
+              userVerification: "required",
+              timeout: 30000
+            }
+          });
+          document.getElementById("pinLockOverlay").classList.add("hidden");
+          showToast(I18N[currentLang].toastFingerprintSuccess);
+          return;
+        }
+        showToast(I18N[currentLang].toastFingerprintFallback);
+      } catch {
+        showToast(I18N[currentLang].toastFingerprintFallback);
+      }
+    }
+
+    // =========================================================================
+    // 6. TAB NAVIGATION & RENDERING (HISTORY, INSIGHTS, CALENDAR, ON THIS DAY)
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isTarget = btn.dataset.tab === tabName;
+        if (isTarget) {
+          btn.classList.add("active", "bg-sage-800", "dark:bg-sage-700", "text-white", "shadow-sm");
+          btn.classList.remove("text-sage-700", "dark:text-slate-300");
+        } else {
+          btn.classList.remove("active", "bg-sage-800", "dark:bg-sage-700", "text-white", "shadow-sm");
+          btn.classList.add("text-sage-700", "dark:text-slate-300");
+        }
       });
 
-      if (filtered.length === 0) {
+      ["write", "history", "insights", "profile"].forEach((sec) => {
+        const el = document.getElementById(`section-${sec}`);
+        if (sec === tabName) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+
+      if (tabName === "history" || tabName === "insights") {
+        renderAll();
+      } else if (tabName === "profile") {
+        renderProfileUI();
+        updateSecurityHeaderUI();
+      }
+    }
+
+    function calculateStreakDays() {
+      if (!entries.length) return 0;
+      const uniqueDates = [...new Set(entries.map((e) => e.date).filter(Boolean))].sort().reverse();
+      let streak = 0;
+      let cursor = new Date();
+      const todayStr = getTodayISO();
+      if (uniqueDates[0] !== todayStr) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      for (let i = 0; i < 365; i++) {
+        const y = cursor.getFullYear();
+        const m = String(cursor.getMonth() + 1).padStart(2, "0");
+        const d = String(cursor.getDate()).padStart(2, "0");
+        const iso = `${y}-${m}-${d}`;
+        if (uniqueDates.includes(iso)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderOnThisDay() {
+      const today = getTodayISO();
+      const [, mm, dd] = today.split("-");
+      const match = entries.find((e) => {
+        if (!e.date || e.date === today) return false;
+        const [, em, ed] = e.date.split("-");
+        return em === mm && ed === dd;
+      });
+
+      const card = document.getElementById("onThisDayCard");
+      if (!match) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      document.getElementById("onThisDayTitle").textContent = `${match.title || match.mood} (${formatDisplayDate(match.date)})`;
+      document.getElementById("onThisDaySnippet").textContent = match.content;
+      document.getElementById("viewOnThisDayBtn").onclick = () => openEntryDetailModal(match.id);
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyEntriesList");
+      const query = document.getElementById("searchHistoryInput").value.trim().toLowerCase();
+      const filterDate = document.getElementById("filterDateInput").value;
+
+      const hasExtraFilter = activeFilter !== "ALL" || query !== "" || filterDate !== "";
+      document.getElementById("clearFilterBtn").classList.toggle("hidden", !hasExtraFilter);
+
+      const filtered = entries.filter((entry) => {
+        if (activeFilter === "STARRED" && !entry.starred) return false;
+        if (activeFilter !== "ALL" && activeFilter !== "STARRED" && entry.mood !== activeFilter) return false;
+        if (filterDate && entry.date !== filterDate) return false;
+        if (query) {
+          const hay = `${entry.title || ""} ${entry.content || ""} ${entry.mood || ""}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
         container.innerHTML = `
-          <div class="bg-white rounded-3xl border border-dashed border-sage-300 p-10 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-sage-50 text-sage-700 mx-auto flex items-center justify-center">
-              <i data-lucide="book-open" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-serif font-semibold text-base text-sage-900">Tiada Catatan Ditemui</h3>
-            <p class="text-xs text-slate-500 max-w-xs mx-auto">Mulakan langkah pertama dengan menulis rasa syukur atau tadabbur hari ini.</p>
-            <button onclick="switchTab('write')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sage-800 text-white text-xs font-semibold">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Tulis Diari Pertama</span>
-            </button>
+          <div class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-8 border border-gold-400/25 dark:border-slate-800 text-center space-y-2">
+            <p class="text-3xl">📖</p>
+            <p class="text-sm font-extrabold text-sage-900 dark:text-white">Tiada catatan ditemui</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mulakan menulis luahan hati anda di tab Tulis Diari.</p>
           </div>
         `;
-        if (window.lucide) lucide.createIcons();
         return;
       }
 
       container.innerHTML = filtered
-        .map((item) => {
-          const safeTitle = escapeHtml(item.title || "Catatan Tanpa Tajuk");
-          const safeContent = escapeHtml(item.content || "");
-          const safeDate = formatDisplayDate(item.date);
+        .map((entry) => {
+          const mInfo = MOOD_META[entry.mood] || MOOD_META.Tenang;
+          const safeTitle = entry.title ? entry.title.replace(/</g, "&lt;") : `${mInfo.emoji} Catatan ${entry.mood}`;
+          const safeBody = (entry.content || "").replace(/</g, "&lt;");
           return `
-            <article onclick="openReaderModal('${item.id}')" class="group cursor-pointer bg-white hover:bg-sage-50/40 rounded-3xl p-5 border border-sage-200/80 shadow-2xs hover:shadow-sm transition space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-parchment text-sage-900 text-[11px] font-semibold">
-                  <span>${item.moodIcon || "🌿"}</span>
-                  <span>${escapeHtml(item.mood || "Bersyukur")}</span>
-                </span>
-                <span class="text-[11px] font-medium text-slate-400">${safeDate}</span>
+            <article class="royal-card bg-white dark:bg-[#132420] rounded-3xl p-5 border border-gold-400/25 dark:border-slate-800 space-y-3 transition hover:border-gold-400/60">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-sage-50 dark:bg-sage-900/70 text-sage-800 dark:text-gold-300 text-xs font-bold border border-sage-200/70 dark:border-sage-700">
+                    ${mInfo.emoji} ${entry.mood}
+                  </span>
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${formatDisplayDate(entry.date)}</span>
+                </div>
+                <button type="button" onclick="toggleStarEntry('${entry.id}')" class="text-lg leading-none p-1 rounded-lg hover:bg-sand-100 dark:hover:bg-slate-800" title="Semat Kegemaran">
+                  ${entry.starred ? "⭐" : "☆"}
+                </button>
               </div>
-              <h3 class="font-serif font-semibold text-base text-sage-900 group-hover:text-sage-700 transition line-clamp-1">${safeTitle}</h3>
-              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${safeContent}</p>
-              ${
-                item.dua
-                  ? `<div class="pt-1 flex items-center gap-1.5 text-[11px] text-gold-600 font-medium truncate">
-                      <span>🤲</span><span class="truncate">${escapeHtml(item.dua)}</span>
-                    </div>`
-                  : ""
-              }
+
+              <div onclick="openEntryDetailModal('${entry.id}')" class="cursor-pointer space-y-1.5">
+                <h4 class="text-base font-extrabold text-sage-900 dark:text-white">${safeTitle}</h4>
+                <p class="text-xs sm:text-sm text-sage-700 dark:text-slate-300 line-clamp-3 leading-relaxed">${safeBody}</p>
+              </div>
+
+              ${entry.photo ? `<img src="${entry.photo}" alt="Lampiran" onclick="openEntryDetailModal('${entry.id}')" class="cursor-pointer w-full h-44 object-cover rounded-2xl border border-gold-400/25" />` : ""}
+              ${entry.audio ? `<audio controls src="${entry.audio}" class="w-full h-8"></audio>` : ""}
+
+              <div class="pt-1 flex items-center justify-end gap-2 border-t border-sand-100 dark:border-slate-800/80">
+                <button type="button" onclick="openEntryDetailModal('${entry.id}')" class="px-3 py-1.5 rounded-xl bg-sand-100 dark:bg-slate-800 text-sage-800 dark:text-slate-200 text-xs font-bold hover:bg-sand-200">
+                  Baca & Kongsi
+                </button>
+                <button type="button" onclick="startEditEntry('${entry.id}')" class="px-3 py-1.5 rounded-xl bg-sage-50 dark:bg-sage-900/60 text-sage-800 dark:text-gold-300 text-xs font-bold">
+                  ✏️ Sunting
+                </button>
+              </div>
             </article>
           `;
         })
         .join("");
-
-      if (window.lucide) lucide.createIcons();
-    };
-
-    function updateInsights() {
-      const totalEl = document.getElementById("statTotalEntries");
-      const topMoodEl = document.getElementById("statTopMood");
-      const topMoodNameEl = document.getElementById("statTopMoodName");
-      const tadabburEl = document.getElementById("statTadabburCount");
-
-      if (totalEl) totalEl.textContent = diaryEntries.length;
-
-      const tadabburCount = diaryEntries.filter(
-        (e) => (e.title || "").toLowerCase().includes("tadabbur") || (e.content || "").includes("Surah ")
-      ).length;
-      if (tadabburEl) tadabburEl.textContent = tadabburCount;
-
-      if (diaryEntries.length > 0) {
-        const counts = {};
-        const icons = {};
-        diaryEntries.forEach((e) => {
-          const m = e.mood || "Bersyukur";
-          counts[m] = (counts[m] || 0) + 1;
-          icons[m] = e.moodIcon || "🌿";
-        });
-        const topMood = Object.keys(counts).reduce((a, b) => (counts[a] >= counts[b] ? a : b));
-        if (topMoodEl) topMoodEl.textContent = icons[topMood] || "🌿";
-        if (topMoodNameEl) topMoodNameEl.textContent = topMood;
-      }
     }
 
-    window.openReaderModal = function (id) {
-      const item = diaryEntries.find((e) => e.id === id);
-      if (!item) return;
+    function renderInsightsAndCalendar() {
+      const streak = calculateStreakDays();
+      const starredCount = entries.filter((e) => e.starred).length;
 
-      document.getElementById("readerMoodBadge").textContent = `${item.moodIcon || "🌿"} ${item.mood || "Bersyukur"}`;
-      document.getElementById("readerDateText").textContent = formatDisplayDate(item.date);
-      document.getElementById("readerTitle").textContent = item.title || "Catatan Tanpa Tajuk";
-      document.getElementById("readerContent").textContent = item.content || "";
+      document.getElementById("statTotalEntries").textContent = entries.length;
+      document.getElementById("statStreakDays").textContent = streak;
+      document.getElementById("statStarredCount").textContent = starredCount;
+      document.getElementById("streakMiniDisplay").textContent = `✨ ${streak} Hari Istiqamah`;
+      document.getElementById("entryCountBadge").textContent = entries.length;
 
-      const gratBox = document.getElementById("readerGratitudeBox");
-      const duaBox = document.getElementById("readerDuaBox");
+      // Mood Bars
+      const barsContainer = document.getElementById("moodBarsContainer");
+      const total = entries.length || 1;
+      const counts = {};
+      Object.keys(MOOD_META).forEach((m) => (counts[m] = 0));
+      entries.forEach((e) => {
+        if (counts[e.mood] !== undefined) counts[e.mood]++;
+      });
 
-      if (item.gratitude) {
-        gratBox.classList.remove("hidden");
-        document.getElementById("readerGratitudeText").textContent = item.gratitude;
-      } else {
-        gratBox.classList.add("hidden");
+      barsContainer.innerHTML = Object.entries(MOOD_META)
+        .map(([mood, meta]) => {
+          const count = counts[mood] || 0;
+          const pct = entries.length ? Math.round((count / total) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold">
+                <span>${meta.emoji} ${mood}</span>
+                <span class="text-slate-500 dark:text-slate-400">${count} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-sand-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${meta.color};"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // Monthly Mood Calendar
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      document.getElementById("calendarMonthTitle").textContent = calendarViewDate.toLocaleDateString(
+        currentLang === "ms" ? "ms-MY" : "en-US",
+        { month: "long", year: "numeric" }
+      );
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const entryByDate = {};
+      entries.forEach((e) => {
+        if (e.date && !entryByDate[e.date]) entryByDate[e.date] = e;
+      });
+
+      let cellsHtml = "";
+      for (let i = 0; i < firstDayIndex; i++) {
+        cellsHtml += `<div class="h-11 rounded-xl"></div>`;
       }
-
-      if (item.dua) {
-        duaBox.classList.remove("hidden");
-        document.getElementById("readerDuaText").textContent = item.dua;
-      } else {
-        duaBox.classList.add("hidden");
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const found = entryByDate[iso];
+        const emoji = found ? (MOOD_META[found.mood]?.emoji || "🌿") : "";
+        cellsHtml += `
+          <button type="button" ${found ? `onclick="openEntryDetailModal('${found.id}')"` : ""} class="h-11 sm:h-12 rounded-xl border ${
+            found
+              ? "bg-gold-100/80 dark:bg-gold-500/20 border-gold-400/50 cursor-pointer hover:scale-105"
+              : "bg-sand-50/70 dark:bg-slate-800/50 border-sand-200/60 dark:border-slate-800 cursor-default"
+          } flex flex-col items-center justify-center transition">
+            <span class="text-[10px] font-bold text-slate-600 dark:text-slate-300 leading-none">${day}</span>
+            <span class="text-sm leading-tight mt-0.5">${emoji || "·"}</span>
+          </button>
+        `;
       }
+      document.getElementById("moodCalendarGrid").innerHTML = cellsHtml;
+    }
 
-      document.getElementById("readerEditBtn").onclick = () => editEntry(item.id);
-      document.getElementById("readerDeleteBtn").onclick = () => deleteEntry(item.id);
-      document.getElementById("readerCopyBtn").onclick = () => {
-        const shareText = `${item.title}\n(${formatDisplayDate(item.date)})\n\n${item.content}${item.dua ? `\n\nDoa: ${item.dua}` : ""}`;
-        navigator.clipboard.writeText(shareText);
-        showToast("Catatan disalin ke papan keratan!", "success");
-      };
+    function renderAll() {
+      renderOnThisDay();
+      renderHistory();
+      renderInsightsAndCalendar();
+    }
 
-      document.getElementById("readerModal").classList.remove("hidden");
-      if (window.lucide) lucide.createIcons();
-    };
-
-    window.closeReaderModal = function () {
-      document.getElementById("readerModal").classList.add("hidden");
-    };
-
-    const surahMeta = {
-      "1": { name: "Al-Fatihah", max: 7 },
-      "2": { name: "Al-Baqarah", max: 286 },
-      "18": { name: "Al-Kahfi", max: 110 },
-      "36": { name: "Ya-Sin", max: 83 },
-      "55": { name: "Ar-Rahman", max: 78 },
-      "56": { name: "Al-Waqi'ah", max: 96 },
-      "67": { name: "Al-Mulk", max: 30 },
-      "93": { name: "Ad-Dhuha", max: 11 },
-      "94": { name: "Al-Insyirah", max: 8 },
-      "112": { name: "Al-Ikhlas", max: 4 }
-    };
-
-    window.onSurahChange = function () {
-      const surahId = document.getElementById("surahSelect").value;
-      const ayahInput = document.getElementById("ayahNumberInput");
-      ayahInput.max = surahMeta[surahId]?.max || 286;
-      ayahInput.value = 1;
-      fetchQuranVerse();
-    };
-
-    window.fetchQuranVerse = async function () {
-      const surahId = document.getElementById("surahSelect").value;
-      const ayahNum = document.getElementById("ayahNumberInput").value || 1;
-      const arabicEl = document.getElementById("verseArabicText");
-      const transEl = document.getElementById("verseTranslationText");
-      const refEl = document.getElementById("verseRefLabel");
-
-      arabicEl.textContent = "Memuatkan ayat...";
-      transEl.textContent = "Sedang mendapatkan terjemahan...";
-
-      try {
-        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${surahId}:${ayahNum}/editions/quran-uthmani,ms.basmeih`);
-        const json = await res.json();
-        if (json.code === 200 && json.data && json.data.length >= 2) {
-          const surahName = surahMeta[surahId]?.name || json.data[0].surah.englishName;
-          refEl.textContent = `Surah ${surahName} : Ayat ${ayahNum}`;
-          arabicEl.textContent = json.data[0].text;
-          transEl.textContent = `“${json.data[1].text}”`;
-        } else {
-          throw new Error("Ayat tidak ditemui");
-        }
-      } catch (err) {
-        arabicEl.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-        transEl.textContent = "Gagal memuatkan ayat. Sila pastikan sambungan internet aktif atau nombor ayat sah.";
+    // =========================================================================
+    // 7. ENTRY CRUD, STAR, SHARE CARD & BACKUP EXPORT
+    // =========================================================================
+    window.toggleStarEntry = function (id) {
+      const idx = entries.findIndex((e) => e.id === id);
+      if (idx === -1) return;
+      entries[idx].starred = !entries[idx].starred;
+      saveLocalEntries(entries);
+      pushEntryToCloud(entries[idx]);
+      renderAll();
+      if (activeModalEntryId === id) {
+        document.getElementById("modalStarBtn").textContent = entries[idx].starred ? "⭐ Disemat" : "☆ Semat";
       }
     };
 
-    window.copyVerseToDiary = function () {
-      const refText = document.getElementById("verseRefLabel").textContent;
-      const arabicText = document.getElementById("verseArabicText").textContent;
-      const transText = document.getElementById("verseTranslationText").textContent;
-
-      resetEditor();
-      document.getElementById("entryTitle").value = `Tadabbur ${refText}`;
-      document.getElementById("entryContent").value = `${arabicText}\n\n${transText}\n\nRefleksi & Pengajaran Hati:\n`;
-      selectMood("Muhasabah", "🌙");
-      updateWordCount();
+    window.startEditEntry = function (id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) return;
+      document.getElementById("entryDetailModal").classList.add("hidden");
       switchTab("write");
-      showToast("Ayat dimasukkan ke ruangan tulis!", "success");
-    };
 
-    window.openAccountModal = function () {
-      document.getElementById("accountModal").classList.remove("hidden");
-      if (window.lucide) lucide.createIcons();
-    };
+      document.getElementById("editingEntryId").value = entry.id;
+      document.getElementById("entryDateInput").value = entry.date || getTodayISO();
+      document.getElementById("entryTitleInput").value = entry.title || "";
+      document.getElementById("entryContentInput").value = entry.content || "";
+      selectMoodButton(entry.mood || "Tenang");
 
-    window.closeAccountModal = function () {
-      document.getElementById("accountModal").classList.add("hidden");
-    };
+      isNewEntryStarred = Boolean(entry.starred);
+      document.getElementById("newStarIcon").textContent = isNewEntryStarred ? "⭐" : "☆";
 
-    window.setAuthMode = function (mode) {
-      authActionMode = mode;
-    };
-
-    window.handleAuthSubmit = async function (event) {
-      event.preventDefault();
-      if (!auth) {
-        showToast("Perkhidmatan Firebase belum sedia.", "error");
-        return;
+      attachedPhotoDataUrl = entry.photo || "";
+      if (attachedPhotoDataUrl) {
+        document.getElementById("photoPreviewImg").src = attachedPhotoDataUrl;
+        document.getElementById("photoPreviewBox").classList.remove("hidden");
+      } else {
+        document.getElementById("photoPreviewBox").classList.add("hidden");
       }
-      const email = document.getElementById("authEmailInput").value.trim();
-      const password = document.getElementById("authPassInput").value;
 
-      try {
-        if (authActionMode === "register") {
-          await createUserWithEmailAndPassword(auth, email, password);
-          showToast("Akaun berjaya didaftarkan & disegerak!", "success");
+      attachedAudioDataUrl = entry.audio || "";
+      if (attachedAudioDataUrl) {
+        document.getElementById("audioPreviewPlayer").src = attachedAudioDataUrl;
+        document.getElementById("audioPreviewBox").classList.remove("hidden");
+      } else {
+        document.getElementById("audioPreviewBox").classList.add("hidden");
+      }
+
+      document.getElementById("editModeBanner").classList.remove("hidden");
+      document.getElementById("saveEntryText").textContent = I18N[currentLang].updateEntry;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    function resetComposerForm() {
+      document.getElementById("editingEntryId").value = "";
+      document.getElementById("entryDateInput").value = getTodayISO();
+      document.getElementById("entryTitleInput").value = "";
+      document.getElementById("entryContentInput").value = "";
+      selectMoodButton("Tenang");
+      isNewEntryStarred = false;
+      document.getElementById("newStarIcon").textContent = "☆";
+      attachedPhotoDataUrl = "";
+      attachedAudioDataUrl = "";
+      document.getElementById("photoPreviewBox").classList.add("hidden");
+      document.getElementById("audioPreviewBox").classList.add("hidden");
+      document.getElementById("editModeBanner").classList.add("hidden");
+      document.getElementById("saveEntryText").textContent = I18N[currentLang].saveEntry;
+    }
+
+    window.openEntryDetailModal = function (id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) return;
+      activeModalEntryId = id;
+      const mInfo = MOOD_META[entry.mood] || MOOD_META.Tenang;
+
+      document.getElementById("modalMoodBadge").textContent = `${mInfo.emoji} ${entry.mood}`;
+      document.getElementById("modalDateText").textContent = formatDisplayDate(entry.date);
+      document.getElementById("modalTitleText").textContent = entry.title || `${mInfo.emoji} Catatan ${entry.mood}`;
+      document.getElementById("modalContentText").textContent = entry.content;
+      document.getElementById("modalStarBtn").textContent = entry.starred ? "⭐ Disemat" : "☆ Semat";
+
+      const imgEl = document.getElementById("modalImageEl");
+      if (entry.photo) {
+        imgEl.src = entry.photo;
+        imgEl.classList.remove("hidden");
+      } else {
+        imgEl.classList.add("hidden");
+      }
+
+      const audEl = document.getElementById("modalAudioEl");
+      if (entry.audio) {
+        audEl.src = entry.audio;
+        audEl.classList.remove("hidden");
+      } else {
+        audEl.classList.add("hidden");
+      }
+
+      document.getElementById("entryDetailModal").classList.remove("hidden");
+    };
+
+    function generateShareableQuoteCard(entry) {
+      const canvas = document.getElementById("shareCardCanvas");
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+      grad.addColorStop(0, "#1A312B");
+      grad.addColorStop(1, "#2F564B");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // Gold border frame
+      ctx.strokeStyle = "#D4B475";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(56, 56, 968, 968);
+
+      ctx.fillStyle = "#D4B475";
+      ctx.font = "bold 36px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("JURNAL QALBU • REFLEKSI JIWA", 540, 150);
+
+      ctx.fillStyle = "#FAF8F5";
+      ctx.font = "italic 40px serif";
+      const words = (entry.content || "").slice(0, 260).split(" ");
+      let line = "";
+      let y = 340;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + " ";
+        if (ctx.measureText(testLine).width > 820 && i > 0) {
+          ctx.fillText(line.trim(), 540, y);
+          line = words[i] + " ";
+          y += 58;
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
-          showToast("Berjaya log masuk! Menyegerak diari...", "success");
+          line = testLine;
         }
-        closeAccountModal();
-      } catch (err) {
-        console.error("Auth error:", err);
-        showToast(`Ralat Akaun: ${err.code || err.message}`, "error");
       }
-    };
+      ctx.fillText(line.trim(), 540, y);
 
-    window.handleLogout = async function () {
-      if (!auth) return;
-      try {
-        await signOut(auth);
-        showToast("Telah log keluar daripada akaun emel.", "info");
-        closeAccountModal();
-      } catch (e) {
-        showToast("Gagal log keluar.", "error");
-      }
-    };
+      ctx.fillStyle = "#E5CA8C";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`${formatDisplayDate(entry.date)} • ${entry.mood}`, 540, 940);
 
-    window.exportBackupJson = function () {
-      const dataStr = JSON.stringify(diaryEntries, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
+      const link = document.createElement("a");
+      link.download = `jurnal-qalbu-${entry.date || "kad"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("🖼️ Kad kongsi berjaya dimuat turun!");
+    }
+
+    function exportOfflineBackup() {
+      const payload = {
+        app: "Jurnal Qalbu",
+        exportedAt: new Date().toISOString(),
+        profile: userProfile,
+        entries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `jurnal-qalbu-backup-${new Date().toISOString().split("T")[0]}.json`;
+      a.download = `jurnal-qalbu-backup-${getTodayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Fail sandaran (.json) berjaya dimuat turun!", "success");
-    };
+      showToast("💾 Fail sandaran (.JSON) berjaya dimuat turun!");
+    }
 
-    window.importBackupJson = function (event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) throw new Error("Format tidak sah");
-          const map = new Map(diaryEntries.map((item) => [item.id, item]));
-          for (const item of imported) {
-            if (item && item.id) {
-              map.set(item.id, item);
-              if (db && auth && auth.currentUser) {
-                await set(ref(db, `users/${auth.currentUser.uid}/diaries/${item.id}`), item);
-              }
-            }
-          }
-          diaryEntries = Array.from(map.values()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-          saveLocalEntries();
-          renderDiaryList();
-          updateInsights();
-          showToast(`${imported.length} rekod berjaya dipulihkan!`, "success");
-          closeAccountModal();
-        } catch (err) {
-          showToast("Gagal membaca fail sandaran.", "error");
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    window.switchTab = function (tabName) {
-      const sections = ["write", "list", "quran"];
-      sections.forEach((sec) => {
-        const el = document.getElementById(`section-${sec}`);
-        const navBtn = document.getElementById(`nav-${sec}`);
-        const pill = navBtn?.querySelector(".nav-pill");
-
-        if (sec === tabName) {
-          el.classList.remove("hidden");
-          navBtn.classList.remove("text-slate-500", "font-medium");
-          navBtn.classList.add("text-sage-800", "font-semibold");
-          if (pill) {
-            pill.classList.remove("bg-transparent");
-            pill.classList.add("bg-sage-800", "text-white");
-          }
+    function selectMoodButton(mood) {
+      selectedMood = mood;
+      document.querySelectorAll(".mood-btn").forEach((btn) => {
+        if (btn.dataset.mood === mood) {
+          btn.classList.add("active", "border-2", "border-gold-400", "bg-gold-100/70", "dark:bg-gold-500/20");
+          btn.classList.remove("border", "border-sand-200", "dark:border-slate-700");
         } else {
-          el.classList.add("hidden");
-          navBtn.classList.add("text-slate-500", "font-medium");
-          navBtn.classList.remove("text-sage-800", "font-semibold");
-          if (pill) {
-            pill.classList.add("bg-transparent");
-            pill.classList.remove("bg-sage-800", "text-white");
-          }
+          btn.classList.remove("active", "border-2", "border-gold-400", "bg-gold-100/70", "dark:bg-gold-500/20");
+          btn.classList.add("border", "border-sand-200", "dark:border-slate-700");
         }
       });
-
-      if (tabName === "list") {
-        renderDiaryList();
-        updateInsights();
-      }
-      if (window.lucide) lucide.createIcons();
-    };
-
-    window.toggleLanguage = function () {
-      currentLang = currentLang === "ms" ? "en" : "ms";
-      localStorage.setItem("jurnal_qalbu_lang", currentLang);
-      applyTranslations();
-    };
-
-    function applyTranslations() {
-      const dict = translations[currentLang] || translations.ms;
-      const langBtn = document.getElementById("langToggleBtn");
-      if (langBtn) langBtn.textContent = currentLang === "ms" ? "BM" : "EN";
-
-      const sub = document.getElementById("headerSubtitle");
-      if (sub && dict.headerSub) sub.textContent = dict.headerSub;
-
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.textContent = dict[key];
-      });
-
-      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-        const key = el.getAttribute("data-i18n-placeholder");
-        if (dict[key]) el.setAttribute("placeholder", dict[key]);
-      });
     }
 
-    // Native PWA Install Prompt Handler
-    let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById("installAppBtn");
-      if (btn) {
-        btn.classList.remove("hidden");
-        btn.classList.add("inline-flex");
-      }
-    });
-
-    window.triggerInstallApp = async function () {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === "accepted") {
-        document.getElementById("installAppBtn").classList.add("hidden");
-      }
-      deferredInstallPrompt = null;
-    };
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatDisplayDate(dateStr) {
-      if (!dateStr) return "";
+    function updateReminderUI() {
       try {
-        const d = new Date(dateStr + "T00:00:00");
-        return d.toLocaleDateString(currentLang === "ms" ? "ms-MY" : "en-US", {
-          day: "numeric",
-          month: "short",
-          year: "numeric"
-        });
-      } catch {
-        return dateStr;
-      }
+        const saved = JSON.parse(localStorage.getItem(REMINDER_STORAGE_KEY) || "{}");
+        if (typeof saved.rem20 === "boolean") document.getElementById("rem20").checked = saved.rem20;
+        if (typeof saved.rem21 === "boolean") document.getElementById("rem21").checked = saved.rem21;
+        if (typeof saved.rem22 === "boolean") document.getElementById("rem22").checked = saved.rem22;
+      } catch {}
     }
 
-    window.showToast = function (message, type = "info") {
-      const container = document.getElementById("toastContainer");
-      const toast = document.createElement("div");
-      const colors =
-        type === "success"
-          ? "bg-sage-900 text-white border-gold-500/40"
-          : type === "error"
-          ? "bg-rose-700 text-white border-rose-400"
-          : "bg-slate-800 text-white border-slate-600";
-      toast.className = `px-4 py-2.5 rounded-2xl shadow-lg border text-xs font-semibold animate-fade ${colors}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transition = "opacity 0.25s ease";
-        setTimeout(() => toast.remove(), 260);
-      }, 2800);
-    };
-
-    // Register Service Worker & Initialize App
+    // =========================================================================
+    // 8. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW reg:", err));
-      }
-
-      document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
-      try {
-        const hijri = new Intl.DateTimeFormat("ms-MY-u-ca-islamic", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        }).format(new Date());
-        document.getElementById("hijriDateDisplay").textContent = hijri;
-      } catch (e) {
-        document.getElementById("hijriDateDisplay").textContent = "";
+      initTheme();
+      loadUserProfile();
+      loadSecurityConfig();
+      if (securityConfig.pin && securityConfig.pin.length === 6) {
+        showPinLockScreen();
       }
 
       loadLocalEntries();
-      applyTranslations();
-      if (window.lucide) lucide.createIcons();
+      initCloudBackend();
+      document.getElementById("entryDateInput").value = getTodayISO();
+      updateGreetingAndDate();
+      renderCurrentAyah();
+      renderAll();
+
+      // Header Controls
+      document.getElementById("syncStatusBadge").addEventListener("click", () => switchTab("profile"));
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      });
+
+      document.getElementById("langToggleBtn").addEventListener("click", () => {
+        currentLang = currentLang === "ms" ? "en" : "ms";
+        applyLanguage();
+      });
+
+      document.getElementById("headerPinBtn").addEventListener("click", () => {
+        updateSecurityHeaderUI();
+        document.getElementById("securitySetupModal").classList.remove("hidden");
+      });
+
+      // Security Modal Events
+      document.getElementById("closeSecModalBtn").addEventListener("click", () => {
+        document.getElementById("securitySetupModal").classList.add("hidden");
+      });
+
+      document.getElementById("savePinSetupBtn").addEventListener("click", async () => {
+        const p1 = document.getElementById("setupPinInput1").value.trim();
+        const p2 = document.getElementById("setupPinInput2").value.trim();
+        const bio = document.getElementById("setupBioCheckbox").checked;
+        if (!/^\d{6}$/.test(p1) || p1 !== p2) {
+          showToast(I18N[currentLang].pinMismatchMsg);
+          return;
+        }
+        securityConfig.pin = p1;
+        securityConfig.biometricEnabled = bio;
+        if (bio) await registerDeviceBiometric();
+        saveSecurityConfig();
+        document.getElementById("setupPinInput1").value = "";
+        document.getElementById("setupPinInput2").value = "";
+        document.getElementById("securitySetupModal").classList.add("hidden");
+        showToast(I18N[currentLang].toastPinSaved);
+      });
+
+      document.getElementById("lockAppNowBtn").addEventListener("click", () => {
+        document.getElementById("securitySetupModal").classList.add("hidden");
+        showPinLockScreen();
+      });
+
+      document.getElementById("disablePinBtn").addEventListener("click", () => {
+        securityConfig.pin = "";
+        securityConfig.credentialId = "";
+        saveSecurityConfig();
+        document.getElementById("securitySetupModal").classList.add("hidden");
+        showToast(I18N[currentLang].toastPinDisabled);
+      });
+
+      // Fullscreen PIN Keypad & Fingerprint Unlock
+      document.querySelectorAll(".pin-key").forEach((btn) => {
+        btn.addEventListener("click", () => handlePinDigitInput(btn.dataset.digit));
+      });
+      document.getElementById("pinBackspaceBtn").addEventListener("click", () => {
+        pinEntryBuffer = pinEntryBuffer.slice(0, -1);
+        updatePinDotsUI();
+      });
+      document.getElementById("fingerprintUnlockBtn").addEventListener("click", attemptFingerprintUnlock);
+
+      // Bottom Navigation Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Tadabbur Card Actions
+      document.getElementById("nextAyahBtn").addEventListener("click", () => {
+        currentAyahIndex = (currentAyahIndex + 1) % QURAN_VERSES.length;
+        renderCurrentAyah();
+      });
+
+      document.getElementById("reflectAyahBtn").addEventListener("click", () => {
+        const verse = QURAN_VERSES[currentAyahIndex % QURAN_VERSES.length];
+        const textarea = document.getElementById("entryContentInput");
+        const quote = `📖 Tadabbur (${verse.ref}): "${verse[currentLang]}"\n\nRefleksiku: `;
+        textarea.value = textarea.value ? `${textarea.value}\n\n${quote}` : quote;
+        textarea.focus();
+      });
+
+      // Mood & Prompt Pills
+      document.querySelectorAll(".mood-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectMoodButton(btn.dataset.mood));
+      });
+
+      document.querySelectorAll(".prompt-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const textarea = document.getElementById("entryContentInput");
+          const promptText = pill.dataset.prompt;
+          textarea.value = textarea.value ? `${textarea.value}\n\n${promptText}` : promptText;
+          textarea.focus();
+        });
+      });
+
+      // Star Toggle in Composer
+      document.getElementById("toggleNewStarBtn").addEventListener("click", () => {
+        isNewEntryStarred = !isNewEntryStarred;
+        document.getElementById("newStarIcon").textContent = isNewEntryStarred ? "⭐" : "☆";
+      });
+
+      // Photo Attachment
+      document.getElementById("photoUploadInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          attachedPhotoDataUrl = ev.target.result;
+          document.getElementById("photoPreviewImg").src = attachedPhotoDataUrl;
+          document.getElementById("photoPreviewBox").classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("removePhotoBtn").addEventListener("click", () => {
+        attachedPhotoDataUrl = "";
+        document.getElementById("photoPreviewBox").classList.add("hidden");
+        document.getElementById("photoUploadInput").value = "";
+      });
+
+      // Voice Note Recording
+      document.getElementById("voiceRecordBtn").addEventListener("click", async () => {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          document.getElementById("voiceRecordIcon").textContent = "🎙️";
+          document.getElementById("voiceRecordText").textContent = "Rakam Suara";
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data.size > 0) recordedChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(recordedChunks, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              attachedAudioDataUrl = reader.result;
+              document.getElementById("audioPreviewPlayer").src = attachedAudioDataUrl;
+              document.getElementById("audioPreviewBox").classList.remove("hidden");
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach((t) => t.stop());
+          };
+          mediaRecorder.start();
+          document.getElementById("voiceRecordIcon").textContent = "⏹️";
+          document.getElementById("voiceRecordText").textContent = "Henti Rakam";
+        } catch {
+          showToast("Mikrofon tidak dibenarkan pada pelayar ini.");
+        }
+      });
+
+      document.getElementById("removeAudioBtn").addEventListener("click", () => {
+        attachedAudioDataUrl = "";
+        document.getElementById("audioPreviewBox").classList.add("hidden");
+      });
+
+      // Save / Update Journal Entry Form
+      document.getElementById("journalForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("editingEntryId").value;
+        const dateVal = document.getElementById("entryDateInput").value || getTodayISO();
+        const titleVal = document.getElementById("entryTitleInput").value.trim();
+        const contentVal = document.getElementById("entryContentInput").value.trim();
+        if (!contentVal) return;
+
+        if (editId) {
+          const idx = entries.findIndex((item) => item.id === editId);
+          if (idx !== -1) {
+            entries[idx] = {
+              ...entries[idx],
+              date: dateVal,
+              title: titleVal,
+              mood: selectedMood,
+              content: contentVal,
+              starred: isNewEntryStarred,
+              photo: attachedPhotoDataUrl,
+              audio: attachedAudioDataUrl
+            };
+            pushEntryToCloud(entries[idx]);
+          }
+          showToast(I18N[currentLang].toastUpdated);
+        } else {
+          const newEntry = {
+            id: `jq_${Date.now()}`,
+            date: dateVal,
+            title: titleVal,
+            mood: selectedMood,
+            content: contentVal,
+            starred: isNewEntryStarred,
+            photo: attachedPhotoDataUrl,
+            audio: attachedAudioDataUrl,
+            createdAt: Date.now()
+          };
+          entries.unshift(newEntry);
+          pushEntryToCloud(newEntry);
+          showToast(I18N[currentLang].toastSaved);
+        }
+
+        saveLocalEntries(entries);
+        resetComposerForm();
+        renderAll();
+      });
+
+      document.getElementById("cancelEditBtn").addEventListener("click", resetComposerForm);
+
+      // History Filters
+      document.getElementById("searchHistoryInput").addEventListener("input", renderHistory);
+      document.getElementById("filterDateInput").addEventListener("change", renderHistory);
+      document.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          activeFilter = pill.dataset.filter;
+          document.querySelectorAll(".filter-pill").forEach((p) => {
+            if (p === pill) {
+              p.classList.add("active", "bg-sage-800", "text-white");
+              p.classList.remove("bg-sand-100", "dark:bg-slate-800", "text-sage-800", "dark:text-slate-200");
+            } else {
+              p.classList.remove("active", "bg-sage-800", "text-white");
+              p.classList.add("bg-sand-100", "dark:bg-slate-800", "text-sage-800", "dark:text-slate-200");
+            }
+          });
+          renderHistory();
+        });
+      });
+
+      document.getElementById("clearFilterBtn").addEventListener("click", () => {
+        activeFilter = "ALL";
+        document.getElementById("searchHistoryInput").value = "";
+        document.getElementById("filterDateInput").value = "";
+        document.querySelectorAll(".filter-pill").forEach((p) => {
+          const isAll = p.dataset.filter === "ALL";
+          p.classList.toggle("active", isAll);
+          p.classList.toggle("bg-sage-800", isAll);
+          p.classList.toggle("text-white", isAll);
+          p.classList.toggle("bg-sand-100", !isAll);
+        });
+        renderHistory();
+      });
+
+      // Calendar Navigation
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        calendarViewDate.setMonth(calendarViewDate.getMonth() - 1);
+        renderInsightsAndCalendar();
+      });
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        calendarViewDate.setMonth(calendarViewDate.getMonth() + 1);
+        renderInsightsAndCalendar();
+      });
+
+      // Entry Detail Modal Actions
+      document.getElementById("closeDetailModalBtn").addEventListener("click", () => {
+        document.getElementById("entryDetailModal").classList.add("hidden");
+      });
+      document.getElementById("modalStarBtn").addEventListener("click", () => {
+        if (activeModalEntryId) toggleStarEntry(activeModalEntryId);
+      });
+      document.getElementById("modalEditBtn").addEventListener("click", () => {
+        if (activeModalEntryId) startEditEntry(activeModalEntryId);
+      });
+      document.getElementById("modalShareCardBtn").addEventListener("click", () => {
+        const entry = entries.find((e) => e.id === activeModalEntryId);
+        if (entry) generateShareableQuoteCard(entry);
+      });
+      document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+        if (!activeModalEntryId) return;
+        const deletedId = activeModalEntryId;
+        entries = entries.filter((e) => e.id !== deletedId);
+        saveLocalEntries(entries);
+        deleteEntryFromCloud(deletedId);
+        document.getElementById("entryDetailModal").classList.add("hidden");
+        renderAll();
+        showToast(I18N[currentLang].toastDeleted);
+      });
+
+      // Reminder Modal
+      document.getElementById("closeReminderModalBtn").addEventListener("click", () => {
+        document.getElementById("reminderModal").classList.add("hidden");
+      });
+      document.getElementById("saveRemindersBtn").addEventListener("click", () => {
+        const cfg = {
+          rem20: document.getElementById("rem20").checked,
+          rem21: document.getElementById("rem21").checked,
+          rem22: document.getElementById("rem22").checked
+        };
+        localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(cfg));
+        document.getElementById("reminderModal").classList.add("hidden");
+        showToast("🔔 Jadual peringatan malam disimpan!");
+      });
+
+      // Backup Export
+      document.getElementById("exportBackupBtn").addEventListener("click", exportOfflineBackup);
+
+      // Profile Tab: Email + Password Account Auth Actions
+      document.getElementById("authTabLoginBtn").addEventListener("click", () => setAuthFormMode("login"));
+      document.getElementById("authTabRegisterBtn").addEventListener("click", () => setAuthFormMode("register"));
+      document.getElementById("submitAccountAuthBtn").addEventListener("click", handleAccountLoginOrRegister);
+      document.getElementById("logoutAccountBtn").addEventListener("click", logoutUserAccount);
+      document.getElementById("forceCloudSyncBtn").addEventListener("click", () => {
+        attachCloudEntriesListener();
+        showToast(currentLang === "ms" ? "🔄 Diari disegerakkan dengan awan!" : "🔄 Synced with cloud!");
+      });
+
+      document.getElementById("profileSavePinBtn").addEventListener("click", async () => {
+        const pin1 = document.getElementById("profileNewPinInput").value.trim();
+        const pin2 = document.getElementById("profileConfirmPinInput").value.trim();
+        const bioEnabled = document.getElementById("profileBioToggle").checked;
+
+        if (!/^\d{6}$/.test(pin1) || pin1 !== pin2) {
+          showToast(I18N[currentLang].pinMismatchMsg);
+          return;
+        }
+
+        securityConfig.pin = pin1;
+        securityConfig.biometricEnabled = bioEnabled;
+        if (bioEnabled) await registerDeviceBiometric();
+        saveSecurityConfig();
+        document.getElementById("profileNewPinInput").value = "";
+        document.getElementById("profileConfirmPinInput").value = "";
+        showToast(I18N[currentLang].toastPinSaved);
+      });
+
+      document.getElementById("profileBioToggle").addEventListener("change", async (e) => {
+        securityConfig.biometricEnabled = e.target.checked;
+        if (e.target.checked && securityConfig.pin) await registerDeviceBiometric();
+        saveSecurityConfig();
+      });
+
+      document.getElementById("profileLockNowBtn").addEventListener("click", showPinLockScreen);
+
+      document.getElementById("profileDisablePinBtn").addEventListener("click", () => {
+        securityConfig.pin = "";
+        securityConfig.credentialId = "";
+        saveSecurityConfig();
+        showToast(I18N[currentLang].toastPinDisabled);
+      });
+
+      document.getElementById("profileReminderRowBtn").addEventListener("click", () => {
+        updateReminderUI();
+        document.getElementById("reminderModal").classList.remove("hidden");
+      });
+
+      document.getElementById("profileExportRowBtn").addEventListener("click", exportOfflineBackup);
+
+      document.getElementById("importBackupInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const importedList = Array.isArray(parsed) ? parsed : parsed.entries;
+            if (!Array.isArray(importedList)) throw new Error("Invalid format");
+            const existingIds = new Set(entries.map((item) => item.id));
+            const merged = [...entries];
+            importedList.forEach((item) => {
+              if (item && item.id && !existingIds.has(item.id)) merged.push(item);
+            });
+            merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            entries = merged;
+            saveLocalEntries(entries);
+            entries.forEach((item) => pushEntryToCloud(item));
+            renderAll();
+            showToast(I18N[currentLang].toastImportSuccess);
+          } catch {
+            showToast(I18N[currentLang].toastImportError);
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
     });
   </script>
 </body>
